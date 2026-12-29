@@ -12,7 +12,7 @@ Skill evon:ui-ux đọc file này trước khi dựng. Sửa tay được; file 
   - cat-2 xanh ngọc: Thiết bị và phần mềm, Thông tin và dữ liệu
   - cat-3 tím: Giao tiếp và hợp tác, Sáng tạo nội dung số
   - cat-4 hồng tím: An toàn, Giải quyết vấn đề, Nghiệp vụ hành chính
-- Màu nhấn: xanh dương `#2563eb`, token `--primary` ở `prototype/index.html`
+- Màu nhấn: xanh dương `#2563eb`, token `--primary` ở `frontend/index.html`
 - Dark mode: không
 
 ## Người dùng dặn
