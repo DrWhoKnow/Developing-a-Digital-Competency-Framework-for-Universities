@@ -1,0 +1,23 @@
+server:
+  address: 127.0.0.1
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: strict
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5433/competency}
+    username: ${DB_USER:competency}
+    password: ${DB_PASSWORD:dev-only-db}
+  web:
+    resources:
+      # Chạy từ thư mục backend/, giao diện nằm cạnh đó.
+      static-locations: file:${FRONTEND_DIR:../frontend/}
+app:
+  # Tài khoản quản trị đầu tiên, chỉ tạo khi database chưa có người dùng nào.
+  admin:
+    username: ${APP_ADMIN_USERNAME:admin}
+    password: ${APP_ADMIN_PASSWORD:}

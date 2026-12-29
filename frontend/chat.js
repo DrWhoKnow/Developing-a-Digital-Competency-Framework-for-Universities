@@ -41,14 +41,15 @@ function answer(question) {
     };
   }
   if (/(len muc|lam gi|tang diem|cai thien|thieu|viec|han|minh chung)/.test(q)) {
-    return { text: `Bạn còn ${80 - SCORE} điểm để lên mức Tốt. Ba việc đang mở:\n${TODO.map((t) => `• ${t.d}: +${t.p} điểm, ${t.st.toLowerCase()}`).join("\n")}\n\nNên làm việc đã quá hạn trước.`, target: { view: "todo", block: "todo", label: "việc cần làm" }, next: [STARTERS[1]] };
+    const goal = nextLevel() ? `Bạn còn ${nextLevel()[0] - SCORE} điểm để lên mức ${nextLevel()[2]}.` : "Bạn đang ở mức cao nhất.";
+    const list = TODO.length ? `Việc đang mở:\n${TODO.map((t) => `• ${t.d}: +${t.p} điểm, ${t.st.toLowerCase()}`).join("\n")}` : "Bạn chưa được giao việc nào.";
+    return { text: `${goal} ${list}`, target: { view: "todo", block: "todo", label: "việc cần làm" }, next: [STARTERS[1]] };
   }
   if (/(diem|muc|ket qua)/.test(q)) {
     return { text: `Bạn có ${SCORE}/100 điểm, mức ${levelOf(SCORE)[2]}.`, target: { block: "ladder", label: "thang điểm" }, next: STARTERS.slice(0, 2) };
   }
   return { text: "Tôi chưa tìm thấy nội dung này trong khung năng lực. Bạn có thể hỏi về điểm, mốc điểm hoặc một lĩnh vực cụ thể.", next: STARTERS };
 }
-const levelOf = (score) => LEVELS.find(([f, t]) => score >= f && (score < t || t === 100));
 
 const suggestions = (list, label) => `<div class="space-y-2"><p class="text-sm text-muted">${label}</p>${list.map((s) => `<button type="button" data-ask="${esc(s)}" class="block w-fit max-w-full cursor-pointer rounded-xl border border-border-strong bg-surface px-3 py-2 text-left text-sm text-foreground hover:bg-button-hover">${esc(s)}</button>`).join("")}</div>`;
 

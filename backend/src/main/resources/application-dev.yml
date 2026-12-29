@@ -1,0 +1,6 @@
+# Chỉ dùng trên máy lập trình (profile "dev"): tạo tài khoản và điểm mẫu.
+# Đây là mật khẩu thử, không dùng cho máy chủ thật.
+app:
+  dev-seed:
+    admin-password: thu-nghiem-admin
+    staff-password: thu-nghiem-cv

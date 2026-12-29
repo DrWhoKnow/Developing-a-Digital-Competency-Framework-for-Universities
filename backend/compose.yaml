@@ -1,0 +1,14 @@
+# Database cho máy lập trình. Chỉ mở ở 127.0.0.1, port 5433 để không đụng PostgreSQL có sẵn trên máy.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: competency
+      POSTGRES_USER: competency
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev-only-db}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:

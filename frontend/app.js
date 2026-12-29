@@ -5,7 +5,7 @@ const ADMIN_PAGES = { "#van-ban": ["Văn bản", () => docsPage()], "#duyet-de-x
 const adminHash = () => (ADMIN_PAGES[location.hash] ? location.hash : HASH.admin);
 const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* trình duyệt chặn lưu */ } };
-let role = location.hash === HASH.user ? "user" : "admin";
+let role = "user"; // api.js đặt theo tài khoản đăng nhập; quyền thật do máy chủ kiểm
 let homeView = stored("homeView") === "area" ? "area" : "todo";
 let bot = "Claude";
 
@@ -22,9 +22,9 @@ const SUMMARY = "cursor-pointer list-none [&::-webkit-details-marker]:hidden fle
 const botMenu = () => `<details data-menu-box class="relative"><summary class="${SUMMARY} border border-border-strong bg-surface px-3 hover:bg-button-hover"><span class="hidden sm:inline">${ic("bot")}</span><span class="hidden text-muted sm:inline">Chatbot:</span>${bot}${ic("chevron-down")}</summary>
   <div class="${MENU}">${connected().map(({ id: n }) => menuItem(`data-bot="${n}"`, n, n === bot)).join("")}</div></details>`;
 const accountMenu = () => {
-  const [initials, name] = role === "admin" ? ["QT", "Quản trị"] : ["PT", "Nguyễn Thị Phương Thảo"];
+  const name = esc(me.fullName), initials = esc(me.fullName.split(/\s+/).slice(-2).map((w) => w[0]).join("").toUpperCase());
   return `<details data-menu-box class="relative"><summary aria-label="Tài khoản: ${name}" class="${SUMMARY} px-1 hover:bg-item-hover"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-medium">${initials}</span><span class="hidden whitespace-nowrap md:inline">${name}</span>${ic("chevron-down", "hidden size-4 md:block")}</summary>
-    <div class="${MENU}"><p class="px-3 pt-2 pb-1 text-xs text-muted">Xem bản mẫu với vai trò</p>${menuItem('data-role="admin"', "Quản trị", role === "admin")}${menuItem('data-role="user"', "Chuyên viên", role === "user")}</div></details>`;
+    <div class="${MENU}"><p class="px-3 pt-2 pb-1 text-xs wrap-anywhere text-muted">${esc(me.username)}</p>${menuItem("data-logout", "Đăng xuất")}</div></details>`;
 };
 
 function homePage() {
@@ -61,7 +61,6 @@ function showTarget(target) {
   block.toggleAttribute("data-flash", true);
   setTimeout(() => block.removeAttribute("data-flash"), 1800);
 }
-function setRole(next) { role = next; history.replaceState(null, "", HASH[next]); render(); scrollTo(0, 0); }
 function confirmPublish() {
   const count = (s) => PROPS.filter((p) => p.s === s).length;
   const dialog = document.getElementById("confirm");
@@ -96,7 +95,8 @@ document.addEventListener("click", (event) => {
     return showTarget(messages[el.dataset.show].target);
   }
   if (hit("publish")) return confirmPublish();
-  if ((el = hit("role"))) return setRole(el.dataset.role);
+  if (hit("logout")) return logout();
+  if (hit("reload")) return location.reload();
   if ((el = hit("bot"))) { bot = el.dataset.bot; renderChat(); toast(`Lần đọc văn bản sau sẽ dùng ${bot}`); }
   else if ((el = hit("view"))) setView(el.dataset.view);
   else if ((el = hit("act"))) { const [status, id] = el.dataset.act.split(","); decide(status, +id); }
@@ -119,7 +119,5 @@ document.addEventListener("keydown", (event) => {
   delete document.body.dataset.menu;
   delete document.body.dataset.chat;
 });
-addEventListener("hashchange", () => { role = location.hash === HASH.user ? "user" : "admin"; render(); scrollTo(0, 0); });
+addEventListener("hashchange", () => { if (me) { render(); scrollTo(0, 0); } });
 new MutationObserver(() => { if (document.querySelector("i[data-lucide]")) lucide.createIcons(); }).observe(document.body, { childList: true, subtree: true });
-renderChat();
-render();
