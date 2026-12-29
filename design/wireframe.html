@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wireframe: Khung năng lực số</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script><script src="https://cdn.jsdelivr.net/npm/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+<style type="text/tailwindcss">@import "tailwindcss";
+/* Bộ token khởi đầu. Đặt trong globals.css hoặc index.css.
+
+   ĐỔI THƯƠNG HIỆU: màu nhấn có HAI chỗ phải sửa, font chỉ có MỘT dòng.
+   Ngoài các khối đánh dấu bên dưới, không rải mã màu ở bất kỳ đâu.
+
+   `.force-light` / `.force-dark`: vùng khoá theme (trang chia sẻ luôn sáng, khối hero luôn tối).
+   Đặt class lên khung ngoài cùng của vùng, mọi component con đọc lại bộ token đó. Luật M33. */
+
+:root,
+.force-light {
+  /* Thanh cuộn gốc, ô chọn ngày, autofill, <select> của trình duyệt vẽ theo theme. Luật M31. */
+  color-scheme: light;
+
+  /* ===== FONT, KHAI MỘT LẦN, DÙNG CHUNG CHO CẢ SÁNG LẪN TỐI =====
+     Một font cho cả app. Phân vai bằng weight, không bằng font thứ hai:
+     heading 600, body 400, nhãn phụ 500. tracking-tight chỉ cho chữ có dấu từ
+     text-3xl trở lên, xem T2 trong rules-type.md. */
+  --app-font: "Inter", ui-sans-serif, system-ui, sans-serif;  /* Tailwind đọc qua --font-sans, khối @theme bên dưới */
+  /* ============================================================== */
+
+  /* ===== MÀU NHẤN, CHỖ 1 TRONG 2: NỀN SÁNG ===== */
+  --primary: #181818;          /* mặc định gần đen. Màu riêng thì thay vào đây */
+  --primary-hover: #2e2e2e;    /* lệch về phía NỀN một bậc (1.31:1 với --primary): nền sáng thì nhạt đi */
+  --primary-foreground: #ffffff;  /* màu chữ ĐỨNG TRÊN nền nhấn. Bắt buộc phải
+                                     có, vì ở nền tối màu nhấn thành gần trắng,
+                                     lúc đó viết cứng `text-white` là mất chữ. */
+  --primary-light: #1818180d;  /* CHỈ dùng khi --primary có sắc.
+                                  Màu nhấn trung tính như mặc định thì biến này
+                                  ra xám bẩn gần như vô hình, badge phải dùng
+                                  --background làm nền và --foreground làm chữ. */
+  /* ============================================= */
+
+  --background: #f4f4f6;   /* nền trang, xám nhạt, không bao giờ trắng */
+  --surface: #ffffff;      /* nền card, input, header */
+  --foreground: #2c2c2c;   /* chữ chính */
+  --muted: #707070;        /* chữ phụ, label, placeholder, icon phụ. Xám trung tính
+                              nhạt nhất còn qua WCAG AA 4.5 trên cả hai nền: 4.95:1
+                              trên --surface, 4.51:1 trên --background */
+  /* Đường tóc trang trí: viền card, viền khung dropdown, đường chia trong danh
+     sách và trong menu. Nhạt đến mức chỉ đủ vạch ranh giới. Xem luật M13, M14. */
+  --border: #f7f7f8;
+  /* Đậm hơn ĐÚNG một bậc. Cho viền Ô NHẬP và NÚT OUTLINE (viền là thứ duy nhất
+     báo "đây là chỗ gõ / chỗ bấm", vì cả hai cùng nền trắng với card), đường kẻ
+     khung app và viền card khi hover. Đây là token viền thứ hai và cũng là token
+     cuối, xem luật M14, M16. ~1.2:1 với nền trắng: đánh đổi thẩm mỹ có chủ ý,
+     xem P3 trong styles.md. */
+  --border-strong: #eaeaea;   /* #f2f2f2 (1.1:1) mờ quá, radio gần như vô hình;
+                                 #e4e4e7 (1.27:1) thì đường kẻ sidebar đậm. Chốt ở giữa. */
+  /* Đường kẻ chạy hết hàng tab `underline`. Phủ mờ theo chữ nên tự đậm đúng mức trên mọi nền: trên nền
+     trang #f4f4f6 ra #dedee0 (chênh 22 mức), trên card trắng #e8e8e8 (23). --border-strong trên nền trang
+     chỉ chênh 10, bản dựng #efefef chênh 7: "không thấy luôn" (05/10/2026, chủ dự án duyệt bản chênh 21).
+     Nền tối tự đảo vì --foreground đảo. */
+  --tab-rail: color-mix(in srgb, var(--foreground) 10%, transparent);
+
+  /* Lớp nổi nhỏ: dropdown, popover, menu, select, toast, command palette. Nền sáng bằng card;
+     nền tối sáng hơn card một bậc (M21). Đi cùng `border border-border` + `shadow-popover`.
+     Modal, panel trượt giữ --surface (+ viền + `shadow-modal`): bên trong có header dính, tab
+     dính, card trắng trên thân --background, đều ăn theo --surface; đổi nền khung là lệch từng mảnh. */
+  --surface-overlay: #ffffff;
+  /* Bóng lớp nổi, hai bậc: popover (dropdown, menu, toast) < modal. Bằng shadow-lg / shadow-xl
+     của Tailwind ở nền sáng; nền tối đậm hơn, xem khối .dark (M15, M23). Class `shadow-popover`,
+     `shadow-modal`. Không đặt tên --shadow-*: trùng namespace Tailwind (W3). */
+  --elevation-popover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --elevation-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  /* Bóng card của phong cách Nổi (P7, bộ Soft), class `shadow-card`, đi cùng `ring-1 ring-black/3`. Nhẹ hơn
+     shadow-sm: shadow-sm + ring-black/5 ra mép card xám đậm trên nền trang (chủ dự án chê, 07/11/2026). Flat không dùng. */
+  --elevation-card: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 2px 8px -2px rgb(0 0 0 / 0.06);
+
+  /* Vùng tô (nút phụ, mục đang chọn, nền rê) là LỚP PHỦ trên nền phía sau: nền sáng tối đi,
+     nền tối sáng lên. Thứ giữ qua hai theme là độ chênh với nền, không phải chiều (M21). */
+  /* Vùng tô nhạt nhất. Nền rê của mục thụt vào: mục menu, link sidebar, nút cây thư mục, dòng
+     danh sách trong widget (I10); mục đang sáng trong select / bảng lệnh; dải giữa khoảng ngày, dải
+     chọn giờ (components/choice-controls.md). Nền sáng bằng đúng --background; nền tối là trắng phủ mờ, vì --background
+     tối hơn card nên rê vào sẽ chìm xuống gần như không thấy (1.07:1). */
+  --item-hover: #f4f4f6;
+
+  /* Mảng dữ liệu của biểu đồ (cột, vùng tô, phần donut). Nền sáng bằng --primary; nền tối hạ
+     còn 70%, xem khối .dark. Thang nhiều chuỗi viết `bg-chart-fill/45`… (components/charts.md).
+     Thanh mảnh (thanh tiến độ) vẫn `bg-primary`. */
+  --chart-fill: var(--primary);
+
+  /* ===== SẮC, CHỈ KHI DỰ ÁN CHỌN TINTED HAY VIVID (P17 trong styles.md). NEUTRAL THÌ XOÁ CẢ KHỐI =====
+     Sắc: Tinted (P17)  <- ghi nấc đã chọn, Tinted hay Vivid; audit đọc dòng này.
+     Sắc phân loại: một loại dữ liệu một sắc cố định trên mọi màn (loại việc, agent, bộ phận, nguồn).
+     CHỈ cho icon, chấm, mảng biểu đồ, thanh tiến độ theo loại; KHÔNG cho chữ: bản 600 trên nền nhạt
+     chỉ đạt 3.3–5.4:1. Ô icon `bg-cat-1/10 text-cat-1`. Ô icon dùng cat-1…4 (tối đa bốn sắc một màn),
+     cat-5, cat-6 chỉ cho biểu đồ 5–6 nhóm. Không đỏ, hổ phách, xanh lá: để dành cho trạng thái (M4).
+     Sắc nào cách --primary dưới ~30° thì bỏ qua, lấy sắc kế tiếp. */
+  --cat-1: #2563eb;  /* blue-600 221°, icon trên ô /10: 4.5:1 */
+  --cat-2: #0d9488;  /* teal-600 175°, 3.3:1 */
+  --cat-3: #7c3aed;  /* violet-600 262°, 4.9:1 */
+  --cat-4: #c026d3;  /* fuchsia-600 293°, 4.1:1 */
+  --cat-5: #0284c7;  /* sky-600 200°: lệch blue 21°, KHÔNG vào ô icon */
+  --cat-6: #4f46e5;  /* indigo-600 243°: lệch blue 22°, KHÔNG vào ô icon */
+  /* Điểm cuối gradient nhấn, CHỈ Vivid: `bg-linear-to-r from-primary to-accent-to`. Lấy đúng bảng
+     "Gradient nhấn" của brand-tokens.md theo --primary; hai đầu đều đạt từ 5:1 với chữ trắng. */
+  --accent-to: #a21caf;  /* cặp của Tím #7c3aed */
+  /* =================================================================================================== */
+
+  /* Bề mặt của nút phụ, mục sidebar / tab đang chọn. Đậm hơn --item-hover một bậc. */
+  --secondary: #e7e8ec;
+  --secondary-hover: #dbdce2;
+  /* Ô tab `boxed` đang chọn. Phủ mờ theo chữ như --tab-rail, nên tự đúng trên mọi nền của dự án: nền
+     trang #f4f4f6 ra #e2e2e4 (chênh 18 mức), card trắng #ececec (19). Không dùng --secondary đặc: trên nền
+     trang nó chỉ chênh 13, tab đang chọn "trùng màu nền" (05/10/2026, bản dựng chênh 10 bị chê, bản sửa
+     chênh 16 được duyệt). Nền tối tự đảo vì --foreground đảo. */
+  --tab-selected: color-mix(in srgb, var(--foreground) 8%, transparent);
+
+  /* Nền của ô trạng thái nhỏ nằm trong hàng có hover: ô ngày, ô vuông chuỗi, ô
+     rỗng. Đừng dùng --background cho chúng, vì hàng hover cũng về --item-hover (= --background) thì
+     con tan vào nền. Không phải hover của nút phụ (--secondary-hover) hay của dòng
+     (--background, --surface-hover, luật I10). Xem luật M18. */
+  --background-hover: #e7e7ea;
+
+  /* Hover và dòng đang chọn của BẢNG / danh sách tràn hết bề ngang khung trắng.
+     Không dùng --background ở đây: dòng chạm hai mép khung mà tô đúng màu nền
+     trang thì trông như khung bị khoét một lỗ. Chỉ nhỉnh
+     hơn --surface một chút. Xem luật I10. */
+  --surface-hover: #f8f8fa;
+
+  /* Hover của nút viền (outline): CHỈ đổi nền, viền giữ nguyên (chủ dự án chốt).
+     Màu ĐẶC, và **theo nền ngay sau nút**, không một màu cho mọi chỗ:
+     - trên card trắng (--button-hover-surface #f1f1f3): thấy rõ, viền vẫn còn;
+     - thẳng trên nền trang, hoặc trong dòng đang rê (dòng chìm về #f4f4f6)
+       (--button-hover-page #e4e4e7): #f1f1f3 ở đây chỉ lệch nền 3 mức, nút như tan vào trang.
+     Biến đổi tự động bằng khối "NỀN RÊ CỦA NÚT VIỀN" bên dưới, class vẫn là
+     `hover:bg-button-hover`. Không dùng --surface-hover (#f8f8fa: trên card gần như không đổi),
+     không dùng lớp phủ foreground/5 (trong suốt, trên nền trang ra #e9e9eb trùng viền). */
+  --button-hover-surface: #f1f1f3;
+  --button-hover-page: #e4e4e7;   /* đậm hơn viền #eaeaea 6 mức: #e7e7ea chỉ 3 mức, nút thành mảng không viền */
+  --button-hover: var(--button-hover-page);
+
+  /* Tab segmented dạng phím nổi: rãnh CHÌM (bóng trong), ô đang chọn NỔI (bóng
+     ngoài rất mờ + viền tóc). Ngoại lệ có tên của luật M15, chỉ dùng ở đây.
+     Xem "Thanh tab" trong components/small-controls.md. */
+  --shadow-segment-track: inset 0 0 0 1px rgb(0 0 0 / 0.05), inset 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-segment-thumb: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 6px -2px rgb(0 0 0 / 0.08);
+
+  /* Ring rất mờ theo màu nhấn, dày 2px (ring-2). Cho ô điền lúc focus (input, textarea,
+     select) và ô chọn dạng card đang chọn, đi cùng viền --border-focus. Nút,
+     menu, tab KHÔNG dùng, và không có vòng focus. Luật I13. */
+  --ring-focus: rgba(24, 24, 24, 0.1);
+
+  /* Viền lúc focus. Ở nền sáng thì chính là màu nhấn. Ở nền tối thì KHÔNG
+     dùng màu nhấn đặc, xem khối .dark bên dưới. */
+  --border-focus: var(--primary);
+
+  /* ===== MÀU MANG NGHĨA: nguy hiểm, lỗi, trạng thái. Luật M7, M30, I4. =====
+     Có Tailwind thì cứ viết class (`text-rose-700`...), mã ở đây là CHÍNH các
+     class đó của Tailwind v4 đổi ra hex, nên hai cách cho ra cùng một màu.
+     Không có Tailwind thì dùng var(--danger)... Bảng đối chiếu class ↔ token nằm
+     ngay trong bảng M7 và M30 của rules-color.md. Không thêm sắc thứ ba (M30). */
+
+  /* Nguy hiểm — xoá, huỷ tài khoản, đăng xuất: lời nhắc TRƯỚC khi bấm. Không viền, không banner. */
+  --danger: #c70036;                       /* rose-700: chữ + icon. 5.2:1 trên --danger-bg */
+  --danger-bg: rgb(255 32 86 / 0.1);       /* rose-500/10 */
+  --danger-bg-hover: rgb(255 32 86 / 0.15);/* rose-500/15, chỉ cho nút đứng riêng */
+
+  /* Lỗi — chuyện ĐÃ xảy ra: ô nhập sai, câu lỗi, banner, badge "Đã huỷ". */
+  --error: #fb2c36;                        /* red-500: viền ô nhập. KHÔNG cho chữ, 3.8:1 */
+  --error-ring: rgb(251 44 54 / 0.1);      /* red-500/10 quanh ô nhập */
+  --error-text: #e7000b;                   /* red-600: câu lỗi dưới ô, trên nền trắng 4.8:1 */
+  --error-bg: #fef2f2;                     /* red-50: nền banner, nền badge đỏ */
+  --error-border: #ffc9c9;                 /* red-200: viền banner */
+  --error-strong: #c10007;                 /* red-700: chữ trên --error-bg, 5.9:1 */
+
+  /* Badge trạng thái (M7): nền nhạt + chữ -700 cùng sắc. Tông đỏ lấy cặp
+     --error-bg / --error-strong ở trên. */
+  --success-bg: #ecfdf5;                   /* emerald-50 */
+  --success: #007a55;                      /* emerald-700, 5.1:1 */
+  --warning-bg: #fffbeb;                   /* amber-50 */
+  --warning: #bb4d00;                      /* amber-700, 4.9:1 */
+  --neutral-bg: #f4f4f5;                   /* zinc-100: chờ, nháp, trung lập */
+  --neutral: #52525c;                      /* zinc-600, 7.0:1 */
+  /* ======================================================================= */
+
+  /* Bo mặc định 12px = rounded-xl, cho mọi phần tử cao từ 40px. Luật F1. */
+  --radius: 0.75rem;
+}
+
+/* Dark mode mặc định của skill là navy rất tối: đây là GU, không phải quy ước. Dự án đã có
+   bảng tối riêng (xám kẽm, xám trung tính) thì theo dự án (M23).
+   Viền là rgba mờ chứ không phải màu đặc, nếu không sẽ thành lưới kẻ ô.
+   Màu tối không phải màu sáng đảo ngược: mỗi token khai giá trị riêng.
+
+   Khối này chỉ cần khi sản phẩm thật sự có dark mode. Không làm thì xoá đi. */
+.dark,
+.force-dark {
+  color-scheme: dark;
+
+  /* ===== MÀU NHẤN, CHỖ 2 TRONG 2: NỀN TỐI =====
+     BẮT BUỘC khai lại. Màu nhấn của nền sáng đem nguyên sang nền tối là
+     tàng hình, và mọi nút nhấn sẽ phải đảo thành trắng, mất sạch thứ bậc.
+     Màu gần đen thì bản tối là gần trắng. Màu có sắc thì lấy bản sáng hơn
+     khoảng hai bậc của chính nó. */
+  --primary: #e9edf5;
+  /* Lệch về phía NỀN một bậc như bản sáng, tức TỐI đi (1.26:1 với --primary). Không sáng lên
+     #ffffff: trắng tuyệt đối là khối chói nhất màn tối, trái M23. Chữ trên nó 13.7:1. */
+  --primary-hover: #cfd5e0;
+  --primary-foreground: #05060f;  /* nền nhấn giờ gần trắng, chữ phải đảo lại */
+  --primary-light: rgba(233, 237, 245, 0.1);
+  /* ============================================ */
+
+  --background: #05060f;
+  /* Cột biểu đồ màu nhấn gần trắng 100% là khối chói nhất màn tối, nặng hơn tên trang và hàng
+     số (chủ dự án chọn 70%). M32. */
+  --chart-fill: color-mix(in srgb, var(--primary) 70%, transparent);
+
+  /* ===== SẮC, BẢN TỐI: sáng lên hai bậc (400). Ô icon `bg-cat-1/15`: nền tối nuốt mất /10. Xoá cùng khối sáng ===== */
+  --cat-1: #60a5fa;
+  --cat-2: #2dd4bf;
+  --cat-3: #a78bfa;
+  --cat-4: #e879f9;
+  --cat-5: #38bdf8;
+  --cat-6: #818cf8;
+  --accent-to: #e879f9;  /* cột tối của bảng "Gradient nhấn" */
+  /* ============================================================================================== */
+
+  /* Tầng nổi sáng dần: nền trang < card < lớp nổi, mỗi bậc ~1.07–1.09:1 (M21). */
+  --surface-overlay: #171a26;
+  /* Bóng đậm gấp ~5 bản sáng: bóng 10% trên nền gần đen là không thấy. Thứ thật sự tách lớp
+     nổi khỏi trang là viền 1px (`border border-border` của lớp nổi) + nền sáng hơn (M23). */
+  --elevation-popover: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
+  --elevation-card: 0 1px 2px 0 rgb(0 0 0 / 0.4);  /* nền tối: mép card là ring-white/10, bóng chỉ phụ (P7) */
+  --elevation-modal: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.6);
+
+  /* Vùng tô là trắng phủ mờ, SÁNG hơn card (M21). Phủ mờ nên đặt trên nền trang, card hay
+     lớp nổi đều giữ được độ chênh, không phải khai một màu cho từng nền. Độ chênh ngang bản
+     sáng (đo trên card #0f111a):
+     - --item-hover 5%   → 1.12:1 (bản sáng #f4f4f6 trên trắng 1.10:1);
+     - --secondary  8%   → 1.22:1 (bản sáng #e7e8ec trên trắng 1.22:1), đậm hơn rê một bậc.
+     Đừng dùng màu đặc tối hơn nền trang (#010207): gần như không tách khỏi nền. */
+  --item-hover: rgb(255 255 255 / 0.05);
+  --secondary: rgb(255 255 255 / 0.08);
+  /* Rê vào đậm thêm 5%: chênh 12 mức như bản sáng (#e7e8ec → #dbdce2). 0.11 chỉ chênh 7 mức, nút
+     "Xem tất cả", "Huỷ" rê vào gần như không đổi. */
+  --secondary-hover: rgb(255 255 255 / 0.13);
+
+  --background-hover: #171a26;
+  --surface-hover: #141722;  /* sáng hơn --surface một chút, luật I10 */
+  /* Nền rê nút viền: phủ mờ, nên một giá trị đúng cho cả nền trang, card lẫn lớp nổi. Bản
+     sáng phải đặc vì phủ đen mờ trên nền trang ra trùng màu viền; ở nền tối viền là ánh xanh
+     mờ, không trùng. */
+  --button-hover-surface: rgb(255 255 255 / 0.08);
+  --button-hover-page: rgb(255 255 255 / 0.08);
+  /* Bóng đen khó thấy trên nền tối: ô nổi nhờ viền và vệt sáng mép trên. */
+  --shadow-segment-track: inset 0 0 0 1px var(--border), inset 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-segment-thumb: 0 0 0 1px var(--border-strong), inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.5);
+  --ring-focus: rgba(233, 237, 245, 0.12);
+
+  /* Màu nhấn ở nền tối là gần trắng. Dùng làm NỀN thì đẹp, dùng làm ĐƯỜNG MẢNH
+     thì thành sợi trắng đặc, cắt vào mắt. Viền focus lấy chính màu đó nhưng hạ
+     độ đục xuống, vừa đủ 3:1 (WCAG). Xem luật M22. */
+  --border-focus: rgba(233, 237, 245, 0.42);  /* 3.6:1, WCAG 3:1 */
+  --surface: #0f111a;
+  --foreground: #e9edf5;
+  --muted: #8b93a7;
+  /* Ở nền tối viền ĐẢO VAI: #0f111a với #05060f chênh nhau quá ít nên viền
+     trở thành thứ chính để tách khối; bóng vẫn giữ nhưng chỉ phụ. Xem luật M23.
+     Hai vai như bản sáng (M14), đo trên card: --border 1.23:1, --border-strong
+     1.33:1 (bản sáng 1.2:1). Ô nhập ở nền tối GIỮ viền --border-strong, không bỏ (M32).
+     Đừng lên 0.2 (1.47:1): đường kẻ dòng bảng đậm hơn hẳn bản sáng, bảng thành
+     lưới kẻ ô (chủ dự án duyệt 0.16); ô nhập, checkbox ở 0.16 vẫn đọc ra. */
+  --border: rgba(160, 180, 220, 0.12);
+  --border-strong: rgba(160, 180, 220, 0.16);
+
+  /* Màu mang nghĩa ở nền tối: chữ SÁNG lên (-400), nền là màu -500 phủ mờ.
+     Nền -50 của bản sáng đem sang đây là ra khối trắng giữa màn tối.
+     Tương phản đo trên --surface. */
+  --danger: #ff637e;                       /* rose-400, 6.2:1 */
+  --danger-bg: rgb(255 32 86 / 0.1);
+  --danger-bg-hover: rgb(255 32 86 / 0.15);
+
+  --error: #fb2c36;
+  --error-ring: rgb(251 44 54 / 0.15);
+  --error-text: #ff6467;                   /* red-400, 6.5:1 */
+  --error-bg: rgb(251 44 54 / 0.1);
+  --error-border: rgb(251 44 54 / 0.3);
+  --error-strong: #ff6467;                 /* red-400, 6.0:1 trên --error-bg */
+
+  --success-bg: rgb(0 188 125 / 0.15);
+  --success: #00d492;                      /* emerald-400, 7.8:1 */
+  --warning-bg: rgb(254 154 0 / 0.15);
+  /* orange-400, KHÔNG amber-400: thang amber trôi từ cam sang vàng khi sáng lên (OKLCH: amber-700 49°,
+     amber-400 84°), chữ "Quá hạn" cam ở bản sáng thành vàng ở bản tối.
+     orange-400 56°, lệch 7°. 7.9:1 trên card, 6.2:1 trên --warning-bg. M7. */
+  --warning: #ff8904;
+  --neutral-bg: rgb(113 113 123 / 0.15);
+  --neutral: #9f9fa9;                      /* zinc-400, 6.2:1 */
+}
+
+/* ===== MAP TOKEN SANG CLASS CỦA TAILWIND V4 =====
+   Thiếu khối này thì `bg-surface`, `text-muted`, `border-border-strong`, `bg-primary/8`…
+   không sinh ra class nào, màn chép từ skill mất màu mà không báo lỗi. Đặt sau
+   `@import "tailwindcss"`. `inline` để class đọc thẳng biến ở :root / .dark, đổi theme
+   là class đổi theo. Tên bên trái KHÁC tên bên phải, không trỏ vào chính nó (W2).
+   Không dùng Tailwind thì xoá khối này; Tailwind v3 thì khai cùng bộ tên trong
+   `theme.extend.colors` của tailwind.config. Màu mang nghĩa không map: viết thẳng
+   class `rose-*`, `red-*`… như khối màu mang nghĩa ở trên. */
+@theme inline {
+  --font-sans: var(--app-font);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-light: var(--primary-light);
+
+  --color-background: var(--background);
+  --color-background-hover: var(--background-hover);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-item-hover: var(--item-hover);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-tab-rail: var(--tab-rail);
+  --color-chart-fill: var(--chart-fill);
+  /* Sắc (P17): xoá cùng khối Sắc khi dự án Neutral. */
+  --color-cat-1: var(--cat-1);
+  --color-cat-2: var(--cat-2);
+  --color-cat-3: var(--cat-3);
+  --color-cat-4: var(--cat-4);
+  --color-cat-5: var(--cat-5);
+  --color-cat-6: var(--cat-6);
+  --color-accent-to: var(--accent-to);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-button-hover: var(--button-hover);
+  --color-tab-selected: var(--tab-selected);
+
+  /* `border-focus` và `ring-focus` là hai màu khác nhau (viền đặc, ring 10%). Một
+     --color-focus thì hai class đọc chung một màu, nên tách theo namespace riêng
+     của từng loại: border-* đọc --border-color-* trước, ring-* đọc --ring-color-* trước. */
+  --border-color-focus: var(--border-focus);
+  --ring-color-focus: var(--ring-focus);
+
+  --shadow-card: var(--elevation-card);
+  --shadow-popover: var(--elevation-popover);
+  --shadow-modal: var(--elevation-modal);
+}
+
+/* Tailwind v4 mặc định cho `dark:` chạy theo `prefers-color-scheme` của máy, KHÔNG theo class.
+   Token đổi theo `.dark` mà `dark:` đổi theo máy thì bấm nút Tối trên máy đang sáng ra nửa nọ
+   nửa kia. Dòng này cho `dark:` theo class, và không ăn vào vùng `.force-light` (M33).
+   `:where` giữ độ ưu tiên bằng 0, nên `dark:` không tự thắng class khác. Không Tailwind thì xoá. */
+@custom-variant dark (&:where(.dark, .dark *, .force-dark, .force-dark *):not(:where(.force-light, .force-light *)));
+/* ================================================= */
+
+/* ===== NỀN RÊ CỦA NÚT VIỀN THEO NỀN PHÍA SAU =====
+   Mặc định (nền trang) là --button-hover-page. Mọi thứ nằm trong khối trắng lấy
+   --button-hover-surface; khối nền trang lồng trong card, và dòng đang rê chìm về nền
+   trang, lấy lại --button-hover-page. Chỉ đặt biến, không đặt màu, nên không đè utility.
+   Chọn con cháu (`*`), không đặt trên chính `.bg-surface`: nút viền cũng mang `bg-surface`,
+   đặt trên chính nó thì nút nào cũng thành bản của card.
+   Dòng dùng hover khác `hover:bg-item-hover` thì thêm selector của nó vào dòng thứ hai.
+   Nền tối hai biến cùng một giá trị phủ mờ, khối này không đổi gì. */
+.bg-surface *,
+.bg-surface-overlay * { --button-hover: var(--button-hover-surface); }
+.bg-surface .bg-background *,
+[class~="hover:bg-item-hover"]:hover * { --button-hover: var(--button-hover-page); }
+/* ================================================= */
+
+/* ===== THANH CUỘN TỰ ẨN, ÁP CHO CẢ APP. Luật I18. =====
+   Đứng yên thì trong suốt; rê chuột vào vùng cuộn thì hiện mờ; đang cuộn thì
+   đậm hơn (class .is-scrolling do component ScrollbarAutohide gắn vào ĐÚNG phần
+   tử đang cuộn). Ẩn bằng MÀU TRONG SUỐT chứ không bằng `scrollbar-width: none`:
+   bề rộng 4px vẫn giữ chỗ, nên lúc thanh hiện ra nội dung không bị đẩy ngang.
+   Màu lấy từ --foreground nên nền tối tự đảo, không cần khai lại.
+   Nguồn: dự án thật, chủ dự án chốt.
+
+   ⚠️ Màu thumb đi qua BIẾN --scrollbar-thumb đặt trên chính khung cuộn, không
+   viết `*:hover::-webkit-scrollbar-thumb`. Chrome không vẽ lại thumb khi selector
+   :hover nằm trước pseudo thanh cuộn: rê vào không hiện, phải cuộn mới hiện. Đổi
+   biến trên phần tử thì Chrome vẽ lại ngay. `* { --scrollbar-thumb: transparent }` đặt lại trên TỪNG phần tử, để
+   khung cha đang được rê không truyền biến xuống khung cuộn con bên cạnh.
+   KHÔNG thêm `transition` vào rule `*` này: CSS nằm ngoài @layer thắng mọi
+   utility của Tailwind v4, một dòng `* { transition }` là xoá hết `transition-*`
+   trong app. Thanh cuộn hiện tức thì là đủ. */
+* { --scrollbar-thumb: transparent; }
+*:hover { --scrollbar-thumb: color-mix(in srgb, var(--foreground) 16%, transparent); }
+.is-scrolling { --scrollbar-thumb: color-mix(in srgb, var(--foreground) 28%, transparent); }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--foreground) 40%, transparent); }
+
+/* Firefox. ⚠️ PHẢI nằm trong @supports: từ Chrome 121, phần tử có
+   scrollbar-width/scrollbar-color là Chrome BỎ QUA toàn bộ ::-webkit-scrollbar
+   và vẽ thanh "thin" gốc ~8-11px chiếm chỗ. Để trần thì bản 4px ở trên chỉ còn
+   chạy trên Safari. */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  *:hover { scrollbar-color: color-mix(in srgb, var(--foreground) 18%, transparent) transparent; }
+  .is-scrolling { scrollbar-color: color-mix(in srgb, var(--foreground) 28%, transparent) transparent; }
+}
+/* ===================================================== */
+
+/* Ẩn HẲN, không bao giờ hiện: chỉ cho hàng chip / tab cuộn ngang, nơi thanh
+   cuộn dưới đáy hàng trông như lỗi. Máy có chuột thì hàng đó phải có nút mũi
+   tên hai đầu (responsive.md, sau R10). Vùng cuộn dọc (sidebar, danh sách, modal)
+   thì KHÔNG dùng, để thanh tự ẩn ở trên lo. */
+.scrollbar-clean {
+  scrollbar-width: none;
+}
+.scrollbar-clean::-webkit-scrollbar {
+  display: none;
+}
+
+/* Chữ mảnh và sạch hơn. Một dòng, đặt một lần cho cả trang. Xem luật T1. */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer base { [data-wf-block] { position: relative; } }
+</style></head><body><nav class="wf-bar" aria-label="Wireframe">
+<span class="wf-set" data-wf-param="man"><a data-value="duyet">Duyệt đề xuất</a><a data-value="tong">Tổng quan</a></span>
+<div class="wf-group"><span class="wf-label">Phương án</span><span class="wf-set" data-wf-param="v"><a data-value="a" data-recommended>A</a><a data-value="b">B</a><a data-value="c">C</a></span></div>
+<a class="wf-switch" data-wf-toggle="mau" data-on="mau" data-off="xam" role="switch">Màu <i></i></a>
+<details class="wf-menu"><summary><span>Kiểu:</span><b data-wf-current="kieu"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="wf-popover" data-wf-param="kieu"><a data-value="clean">Clean <small>khuyên dùng</small></a><a data-value="dark-sidebar">Dark Sidebar</a><a data-value="soft">Soft</a><a data-value="midnight">Midnight</a></div></details>
+<span class="wf-set" data-wf-param="nhan"><a data-value="lam" aria-label="Xanh dương"><i></i></a><a data-value="cham" aria-label="Chàm"><i></i></a><a data-value="ngoc" aria-label="Xanh ngọc"><i></i></a></span>
+<span class="wf-set" data-wf-param="kho"><a data-value="desktop">Desktop</a><a data-value="mobile">Mobile</a></span>
+<details class="wf-menu"><summary><span>Trạng thái:</span><b data-wf-current="tt"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="wf-popover" data-wf-param="tt"><a data-value="du-lieu">Có dữ liệu</a><a data-value="dang-tai">Đang tải</a><a data-value="rong">Rỗng</a><a data-value="loi">Lỗi</a></div></details></nav><details class="wf-reason" data-wf-reason id="wf-why"></details><main id="wf-design"></main>
+<style>
+    .wf-bar { position: relative; z-index: 50; display: flex; align-items: center; gap: 24px; height: 56px;
+      padding: 0 16px; overflow-x: auto; white-space: nowrap; background: #fff; border-bottom: 1px solid #e5e5e5;
+      color: #737373; font: 14px/1 system-ui, -apple-system, sans-serif; }
+    /* Màn hẹp thanh cuộn ngang: mép phải mờ để người duyệt biết còn nhóm (responsive.md, hàng cuộn ngang). */
+    @media (max-width: 1279px) { .wf-bar { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } }
+    .wf-bar *, .wf-reason * { box-sizing: border-box; }
+    .wf-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .wf-set { display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 3px; border-radius: 10px; background: #f4f4f5; }
+    .wf-set a { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px;
+      border-radius: 7px; color: #737373; text-decoration: none; }
+    .wf-set a:hover { color: #171717; }
+    .wf-switch { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; color: #737373; text-decoration: none; }
+    .wf-switch i { position: relative; width: 36px; height: 20px; border-radius: 10px; background: #e4e4e7; transition: background .15s; }
+    .wf-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: translate .15s; }
+    .wf-switch[aria-checked="true"] i { background: #171717; }
+    .wf-switch[aria-checked="true"] i::after { translate: 16px 0; }
+    .wf-set a[aria-current="page"], .wf-flags a[aria-pressed="true"] { background: #fff; color: #171717; font-weight: 500;
+      box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px rgb(0 0 0 / .04); }
+    .wf-bar svg { width: 16px; height: 16px; flex-shrink: 0; }
+    /* Ô vuông trước chữ: hai nút bật tắt riêng, không phải chọn một trong hai. */
+    .wf-flags a::before { content: ""; width: 12px; height: 12px; border: 1.5px solid #a3a3a3; border-radius: 3px; }
+    .wf-flags a[aria-pressed="true"]::before { border-color: #171717; background: #171717 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 10px no-repeat; }
+    body[data-gon="1"] [data-wf-gon], body[data-bolap="1"] [data-wf-lap] { display: none; }
+    [data-wf-param="v"] a { justify-content: center; min-width: 32px; padding: 0 10px; }
+    [data-wf-param="v"] a[data-recommended]::after { content: ""; position: absolute; top: 5px; right: 5px;
+      width: 5px; height: 5px; border-radius: 50%; background: #4f46e5; }
+    [data-wf-param="nhan"] a { padding: 0 8px; }
+    [data-wf-param="nhan"] i { width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
+    /* Ba màu theo ngành, bảng ở brand-tokens.md. Mẫu là bộ "ngành khác". */
+    [data-wf-param="nhan"] a[data-value="cham"] { color: #4f46e5; } [data-wf-param="nhan"] a[data-value="ngoc"] { color: #0f766e; }
+    [data-wf-param="nhan"] a[data-value="cam"] { color: #c2410c; }
+    .wf-menu { flex-shrink: 0; }
+    .wf-menu summary { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 8px;
+      cursor: pointer; list-style: none; }
+    .wf-menu summary::-webkit-details-marker { display: none; }
+    .wf-menu summary:hover, .wf-menu[open] summary { background: #f4f4f5; }
+    .wf-menu b { color: #171717; font-weight: 500; }
+    .wf-popover { position: fixed; z-index: 60; display: grid; gap: 4px; min-width: 168px; padding: 4px; background: #fff;
+      border: 1px solid #e5e5e5; border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .08); }
+    .wf-popover a { display: flex; align-items: center; height: 34px; padding: 0 10px; border-radius: 6px; color: #404040; text-decoration: none; }
+    .wf-popover a:hover, .wf-popover a[aria-current="page"] { background: #f4f4f5; color: #171717; }
+    .wf-popover a[aria-current="page"] { font-weight: 500; }
+    .wf-popover-set { display: grid; gap: 4px; }
+    .wf-popover-set + .wf-popover-set { margin-top: 4px; padding-top: 4px; border-top: 1px solid #f0f0f0; }
+    .wf-popover h4 { margin: 0; padding: 8px 10px 4px; color: #737373; font: 500 12px/1 system-ui, -apple-system, sans-serif; }
+    [data-wf-current="sac"]::before { content: "· "; }
+    :root[data-sac="neutral"] [data-wf-current="sac"] { display: none; }
+    .wf-reason { border-bottom: 1px solid #e5e5e5; background: #fafafa; color: #404040; font: 13px/1.5 system-ui, -apple-system, sans-serif; }
+    .wf-reason summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px; padding: 8px 16px;
+      cursor: pointer; list-style: none; }
+    .wf-reason summary::-webkit-details-marker { display: none; }
+    .wf-reason-name { min-width: 0; overflow: hidden; color: #171717; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .wf-reason-tag { flex-shrink: 0; height: 20px; padding: 0 8px; border-radius: 10px; background: #eef2ff; color: #4338ca;
+      font-size: 12px; font-weight: 500; line-height: 20px; }
+    .wf-reason-why { flex: 1; min-width: 0; overflow: hidden; color: #525252; text-overflow: ellipsis; white-space: nowrap; }
+    .wf-reason[open] .wf-reason-why { white-space: normal; }
+    .wf-reason-toggle { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; height: 28px; margin-left: auto;
+      padding: 0 8px; border-radius: 6px; color: #171717; font-weight: 500; }
+    .wf-reason summary:hover .wf-reason-toggle { background: #f0f0f0; }
+    .wf-reason-toggle svg { width: 16px; height: 16px; transition: rotate .15s; }
+    .wf-reason[open] .wf-reason-toggle svg { rotate: 180deg; }
+    /* minmax(0, 1fr) và min(240px, 100%): thiếu thì ở 375 lưới cột tính theo max-width, tràn ngang. */
+    .wf-reason-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 4px 16px 16px; }
+    .wf-reason-cols { display: grid; max-width: 1120px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px 32px; }
+    .wf-reason h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; color: #171717; font-size: 12px; font-weight: 600; }
+    .wf-reason h3 i { width: 6px; height: 6px; border-radius: 50%; background: #a3a3a3; }
+    .wf-reason h3 i[data-tone="uu"] { background: #16a34a; }
+    .wf-reason h3 i[data-tone="nhuoc"] { background: #d97706; }
+    .wf-reason ul { display: grid; gap: 2px; margin: 0; padding-left: 16px; }
+    .wf-reason li::marker { color: #a3a3a3; }
+    .wf-reason p { margin: 0; }
+    .wf-reason-tips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid #ebebeb; }
+    .wf-reason-tips h3 { margin: 0 4px 0 0; }
+    .wf-reason-tips button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid #e5e5e5;
+      border-radius: 8px; background: #fff; color: #262626; font: inherit; white-space: nowrap; cursor: pointer; }
+    .wf-reason-tips button:hover { border-color: #d4d4d4; background: #f5f5f5; }
+    .wf-reason-tips button svg { width: 14px; height: 14px; color: #737373; }
+    .wf-reason-tips button [data-icon="da-chep"], .wf-reason-tips button[data-copied] [data-icon="chep"] { display: none; }
+    .wf-reason-tips button[data-copied] [data-icon="da-chep"] { display: block; color: #16a34a; }
+    .wf-reason :focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+    @media (max-width: 767px) {
+      .wf-reason-why { order: 1; flex-basis: 100%; }
+      /* Chỉ còn mũi tên để tên và nhãn giữ một dòng; chữ vẫn còn cho trình đọc màn hình. */
+      .wf-reason-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .wf-reason-tips h3 { flex-basis: 100%; }
+    }
+    /* Trong layer: rule ngoài layer thắng mọi utility Tailwind, `sticky` của sidebar thành `relative`, sidebar
+       trôi khi cuộn. Không Tailwind thì class `sticky` của dự án vẫn thắng rule trong layer. */
+    
+    [data-wf-block]::before { content: attr(data-wf-block); position: absolute; top: 4px; left: 4px; z-index: 5;
+      display: grid; place-items: center; width: 18px; height: 18px; border-radius: 9px; background: #1f1f1f; color: #fff; font-size: 11px; }
+    [data-wf-block][data-wf-block-out]::before { top: auto; bottom: 100%; } /* số đè chữ thì lên trên mép khối */
+    body[data-frame] .wf-bar, body[data-frame] .wf-reason { display: none; }
+    body:not([data-kho="mobile"]) [data-wf-param="nav"] { display: none; }
+    .wf-drawer { position: fixed; inset: 0 auto 0 0; width: 280px; translate: -100% 0; transition: translate .35s; }
+    body[data-menu-open] .wf-drawer { translate: 0 0; }
+  
+.wf-bar { gap: 16px !important; }
+[data-wf-param="nhan"] a[data-value="lam"] { color: #2563eb !important; } [data-wf-param="nhan"] a[data-value="cham"] { color: #4f46e5 !important; } [data-wf-param="nhan"] a[data-value="ngoc"] { color: #0f766e !important; }
+.wf-popover small { margin-left: 8px; color: #737373; font-size: 12px; }
+:root { --mark: #fef3c7; --mark-on: #fde68a; }
+:root.dark { --mark: rgb(254 154 0 / .16); --mark-on: rgb(254 154 0 / .3); }
+:root[data-mau="xam"] { --primary: #2c2c2c; --success: #52525c; --success-bg: #f4f4f5; --warning: #52525c; --warning-bg: #f4f4f5; --error-strong: #52525c; --error-text: #2c2c2c; --error-bg: #f4f4f5; --mark: #f4f4f5; --mark-on: #e4e4e7; }
+:root[data-mau="mau"][data-nhan="lam"] { --primary: #2563eb; } :root[data-mau="mau"][data-nhan="cham"] { --primary: #4f46e5; } :root[data-mau="mau"][data-nhan="ngoc"] { --primary: #0f766e; }
+:root.dark[data-mau="mau"][data-nhan="lam"], :root[data-nhan="lam"] .force-dark { --primary: #60a5fa; }
+:root.dark[data-mau="mau"][data-nhan="cham"], :root[data-nhan="cham"] .force-dark { --primary: #a5b4fc; }
+:root.dark[data-mau="mau"][data-nhan="ngoc"], :root[data-nhan="ngoc"] .force-dark { --primary: #2dd4bf; }
+:root, .force-dark { --primary-hover: color-mix(in oklab, var(--primary) 85%, var(--background)); --primary-light: color-mix(in srgb, var(--primary) 8%, transparent); --ring-focus: color-mix(in srgb, var(--primary) 10%, transparent); --border-focus: var(--primary); --nav-on: var(--primary-light); --nav-on-text: var(--primary); }
+:root[data-mau="xam"] { --nav-on: var(--secondary); --nav-on-text: var(--foreground); }
+.force-dark { --nav-on: var(--secondary); --nav-on-text: var(--foreground); }
+:root[data-mau="mau"][data-kieu="soft"] { --app-font: "Be Vietnam Pro", system-ui, sans-serif; }
+:root[data-mau="mau"][data-kieu="soft"] section, :root[data-mau="mau"][data-kieu="soft"] article { box-shadow: var(--elevation-card); }
+:root[data-mau="mau"][data-kieu="midnight"] { --app-font: "IBM Plex Sans", system-ui, sans-serif; }
+.wf-drawer { z-index: 40; visibility: hidden; } body[data-menu-open] .wf-drawer { visibility: visible; }
+.wf-scrim { position: fixed; inset: 0; z-index: 30; display: none; background: rgb(0 0 0 / .4); } body[data-menu-open] .wf-scrim { display: block; }
+body { margin: 0; background: #f4f4f6; } @media (max-width: 639px) { [data-bot] + span { display: none !important; } }</style>
+<script>
+    const params = new URLSearchParams(location.search);
+    // Mặc định: phương án khuyên dùng, đủ nội dung, Xám, kiểu khuyên dùng (màn app: bộ mặt P13; màn khác: flat),
+    // màu nhấn gợi ý đầu, Desktop, ☰, Có dữ liệu.
+    const state = { man: "duyet", v: "a", mau: "xam", kieu: "clean", nhan: "lam", kho: "desktop", tt: "du-lieu", uu: "0" };
+    for (const key of Object.keys(state)) state[key] = params.get(key) || state[key];
+    Object.assign(document.body.dataset, state);
+    Object.assign(document.documentElement.dataset, { mau: state.mau, kieu: state.kieu, nhan: state.nhan }); // token đổi trên :root
+    if (params.has("frame")) document.body.dataset.frame = "1";
+    const linkTo = (changes) => `?${new URLSearchParams({ ...state, ...changes })}`;
+    // Gọi lại mỗi khi state đổi tại chỗ (khung lý do mở, đóng), để link nào cũng mang state mới.
+    function updateLinks() {
+      for (const set of document.querySelectorAll("[data-wf-param]")) {
+        for (const link of set.querySelectorAll("a")) {
+          // Kiểu khác Flat, Clean và các kiểu đổi khung bật luôn nấc Màu: ở nấc Xám kiểu không hiện gì khác.
+          const isStyleLink = (set.dataset.wfParam === "kieu" && !["flat", "clean", "inset", "paper", "float", "rail", "topbar", "editorial"].includes(link.dataset.value))
+            || (set.dataset.wfParam === "sac" && link.dataset.value !== "neutral"); // Sắc cũng chỉ hiện ở nấc Màu
+          link.href = linkTo({ [set.dataset.wfParam]: link.dataset.value, ...(isStyleLink && { mau: "mau" }) });
+          if (state[set.dataset.wfParam] !== link.dataset.value) continue;
+          link.setAttribute("aria-current", "page");
+          const currentLabel = document.querySelector(`[data-wf-current="${set.dataset.wfParam}"]`);
+          // Chỉ lấy tên, bỏ nhãn nhỏ "khuyên dùng" trong menu Kiểu.
+          if (currentLabel) currentLabel.textContent = link.firstChild.textContent.trim();
+        }
+      }
+      // Công tắc Màu, nút Gọn chữ, Bỏ lặp: một link, bấm là sang nấc kia.
+      for (const toggle of document.querySelectorAll("[data-wf-toggle]")) {
+        const param = toggle.dataset.wfToggle;
+        const isOn = state[param] === toggle.dataset.on;
+        toggle.setAttribute(toggle.getAttribute("role") === "switch" ? "aria-checked" : "aria-pressed", String(isOn));
+        toggle.href = linkTo({ [param]: isOn ? toggle.dataset.off : toggle.dataset.on });
+      }
+    }
+    updateLinks();
+    // Khung lý do giữ đóng mở khi đổi lựa chọn: ghi vào URL (người dùng chép link cũng giữ), dựng lại link.
+    const R = {"duyet":{"a":["A · Văn bản cạnh đề xuất","Admin phải đối chiếu từng đề xuất với câu gốc, nên hai thứ nằm cạnh nhau.",["Bấm đề xuất là đoạn gốc sáng lên, không phải lật văn bản","Dễ phát hiện chatbot hiểu sai ngữ cảnh"],["Cần màn rộng; điện thoại chỉ còn đoạn trích trong từng thẻ"],"Văn bản mới, admin chưa quen nội dung."],"b":["B · Duyệt từng đề xuất","Mỗi lần chỉ một quyết định, thấy rõ khung trước và sau.",["Ít rối nhất, hợp người mới","Dùng tốt trên điện thoại"],["Không thấy câu trước và sau đoạn trích","Nhiều đề xuất thì phải bấm nhiều lần"],"Mỗi văn bản chỉ sinh vài đề xuất."],"c":["C · Bảng theo lĩnh vực","Admin thấy mỗi lĩnh vực tăng giảm bao nhiêu điểm trước khi quyết.",["Xử lý nhanh khi có hàng chục đề xuất","Thấy ngay lĩnh vực nào bị lệch điểm"],["Chữ dày; phải tin đoạn trích, không có văn bản đầy đủ"],"Admin quen việc, văn bản dài."]},"tong":{"a":["A · Thang điểm đứng đầu","Chuyên viên vào để biết mình ở mốc nào và cần làm gì tiếp, nên hai thứ đó nằm trên cùng.",["Trả lời ngay: bao nhiêu điểm, mức nào, còn thiếu mấy điểm","Việc cần làm ghi rõ cộng bao nhiêu điểm"],["Muốn xem từng tiêu chí phải sang màn khác"],"Chuyên viên vào xem nhanh vài lần mỗi học kỳ."],"b":["B · Lĩnh vực và tiêu chí","Chọn một lĩnh vực là thấy từng tiêu chí mất điểm ở đâu.",["Xem tới từng tiêu chí mà không rời trang","Nộp minh chứng ngay tại tiêu chí"],["Việc cần làm nằm rải ở các lĩnh vực, phải tự tìm"],"Chuyên viên đang trong đợt tự đánh giá."],"c":["C · Lộ trình theo mốc","Bốn mốc cần đạt xếp thành đường đi, việc cần làm nằm ngay tại mốc kế tiếp.",["Thấy rõ con đường từ mức này sang mức sau","Đọc tự nhiên trên điện thoại"],["Trang dài hơn","Vị trí chính xác trên thang 100 khó thấy hơn A"],"Muốn khuyến khích phấn đấu hơn là kiểm tra."]}}[state.man][state.v];
+document.getElementById("wf-why").innerHTML = '<summary><span class="wf-reason-name">' + R[0] + '</span>' + (state.v === "a" ? '<span class="wf-reason-tag">Khuyên dùng</span>' : '') + '<span class="wf-reason-why">' + R[1] + '</span><span class="wf-reason-toggle"><span>Ưu, nhược</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="wf-reason-body"><div class="wf-reason-cols"><section><h3><i data-tone="uu"></i>Ưu</h3><ul>' + R[2].map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3><i data-tone="nhuoc"></i>Nhược</h3><ul>' + R[3].map(x => '<li>' + x + '</li>').join('') + '</ul></section><section><h3><i></i>Hợp khi</h3><p>' + R[4] + '</p></section></div></div>';
+const reasonBox = document.querySelector("[data-wf-reason]");
+    if (reasonBox) {
+      reasonBox.open = state.uu === "1";
+      reasonBox.addEventListener("toggle", () => {
+        state.uu = reasonBox.open ? "1" : "0";
+        history.replaceState(null, "", linkTo({}));
+        updateLinks();
+      });
+    }
+    // Menu Kiểu, Trạng thái: thanh cuộn ngang cắt mất khối absolute, nên menu là fixed, đặt ngay dưới nút.
+    const barMenus = [...document.querySelectorAll(".wf-menu")];
+    for (const barMenu of barMenus) {
+      barMenu.addEventListener("toggle", () => {
+        const summaryRect = barMenu.querySelector("summary").getBoundingClientRect();
+        Object.assign(barMenu.querySelector(".wf-popover").style, { top: `${summaryRect.bottom + 6}px`, left: `${summaryRect.left}px` });
+      });
+    }
+    document.addEventListener("click", (event) => {
+      for (const barMenu of barMenus) if (!barMenu.contains(event.target)) barMenu.open = false;
+    });
+    if (state.kho === "mobile" && !params.has("frame")) {
+      const frameSource = `?${new URLSearchParams({ ...state, kho: "desktop", frame: "1" })}`;
+      document.getElementById("wf-design").innerHTML =
+        `<div style="display:grid;place-items:center;padding:24px"><iframe src="${frameSource}" title="Mobile" style="width:375px;max-width:100%;height:812px;border:1px solid #ddd;border-radius:24px;background:#fff"></iframe></div>`;
+    }
+    // ☰ trong khung mobile mở panel trượt; bấm lớp phủ hay Esc thì đóng.
+        document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      document.body.removeAttribute("data-menu-open");
+      for (const barMenu of barMenus) barMenu.open = false;
+    });
+    for (const button of document.querySelectorAll("[data-copy]")) {
+      button.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        button.setAttribute("data-copied", "");
+        setTimeout(() => button.removeAttribute("data-copied"), 1500);
+      });
+    }
+    // Số khối đè chữ hay icon thì lên trên mép khối. Gọi sau mỗi lần vẽ lại, sau hai khung hình: Tailwind bản
+    // trình duyệt dựng CSS sau khi HTML vào trang, đo ngay thì mọi khối chưa có layout, số nào cũng "đè".
+    function placeBlockNumbers() {
+      const isOverlap = (first, second) => first.left < second.right && first.right > second.left && first.top < second.bottom && first.bottom > second.top;
+      for (const block of document.querySelectorAll("[data-wf-block]")) {
+        const blockRect = block.getBoundingClientRect();
+        if (!blockRect.width) continue;
+        // Bản chép trên bảng luồng thu nhỏ (zoom 0.7, J1): số và chữ cùng nhỏ theo, nên đo theo tỉ lệ thật của khối.
+        const scale = blockRect.width / block.offsetWidth;
+        const numberRect = { left: blockRect.left + 4 * scale, top: blockRect.top + 4 * scale, right: blockRect.left + 22 * scale, bottom: blockRect.top + 22 * scale };
+        const contentRects = [...block.querySelectorAll("svg, img")].map((node) => node.getBoundingClientRect());
+        const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!node.textContent.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          contentRects.push(...range.getClientRects());
+        }
+        block.toggleAttribute("data-wf-block-out", contentRects.some((rect) => rect.width > 0 && isOverlap(rect, numberRect)));
+      }
+    }
+    requestAnimationFrame(() => requestAnimationFrame(placeBlockNumbers));
+    addEventListener("resize", placeBlockNumbers);
+    // Wireframe app điện thoại: gọi lại sau buildBoard, đo cả các bản chép trên bảng luồng (J1).
+  
+if (state.mau === "mau" && state.kieu === "midnight") document.documentElement.classList.add("dark");
+
+// ===== DỮ LIỆU MẪU (giả) =====
+const AREAS = [
+  { id: "tb", name: "Thiết bị và phần mềm", icon: "monitor", items: [["Vận hành thiết bị số", 5, 5], ["Sử dụng phần mềm văn phòng", 4, 5]] },
+  { id: "tt", name: "Thông tin và dữ liệu", icon: "database", items: [["Tìm kiếm và lọc thông tin", 5, 5], ["Đánh giá độ tin cậy của nguồn", 3, 5], ["Quản lý dữ liệu, hồ sơ số", 4, 5]] },
+  { id: "gt", name: "Giao tiếp và hợp tác", icon: "messages-square", items: [["Trao đổi qua nền tảng số", 5, 5], ["Hợp tác trực tuyến", 4, 5], ["Ứng xử và danh tính số", 3, 5]] },
+  { id: "nd", name: "Sáng tạo nội dung số", icon: "pen-line", items: [["Soạn thảo văn bản, bảng tính, trình chiếu", 5, 6], ["Biên tập và tích hợp nội dung", 3, 5], ["Bản quyền và giấy phép", 1, 4]] },
+  { id: "at", name: "An toàn", icon: "shield-check", items: [["Bảo vệ thiết bị", 5, 5], ["Bảo vệ dữ liệu cá nhân và quyền riêng tư", 2, 6], ["Bảo vệ sức khỏe khi làm việc số", 3, 4], ["Bảo vệ môi trường khi dùng thiết bị", 3, 5]] },
+  { id: "vd", name: "Giải quyết vấn đề", icon: "lightbulb", items: [["Xử lý sự cố kỹ thuật", 3, 4], ["Chọn công cụ số phù hợp", 2, 3], ["Tư duy tính toán", 2, 3]] },
+  { id: "nv", name: "Nghiệp vụ hành chính", icon: "briefcase", items: [["Phần mềm quản lý văn bản", 5, 5], ["Ký số và xử lý hồ sơ điện tử", 2, 5], ["Phân tích số liệu hành chính", 3, 5]] },
+];
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+for (const a of AREAS) { a.got = sum(a.items.map((i) => i[1])); a.max = sum(a.items.map((i) => i[2])); }
+const SCORE = sum(AREAS.map((a) => a.got));
+const LEVELS = [[0, 50, "Chưa đạt"], [50, 65, "Đạt"], [65, 80, "Khá"], [80, 90, "Tốt"], [90, 100, "Xuất sắc"]];
+const TODO = [
+  { t: "Bảo vệ dữ liệu cá nhân và quyền riêng tư", d: "Nộp chứng nhận tập huấn an toàn thông tin", p: 4, a: "An toàn", s: "late", st: "Quá hạn 20/12" },
+  { t: "Bản quyền và giấy phép", d: "Làm bài kiểm tra ngắn 15 câu", p: 3, a: "Sáng tạo nội dung số", s: "todo", st: "Chưa nộp" },
+  { t: "Ký số và xử lý hồ sơ điện tử", d: "Hai hồ sơ đã ký số trong quý IV", p: 3, a: "Nghiệp vụ hành chính", s: "wait", st: "Chờ xác nhận" },
+];
+const KIND = { add: ["Thêm", "plus", "bg-(--success-bg) text-(--success)"], edit: ["Sửa", "pencil", "bg-(--warning-bg) text-(--warning)"], del: ["Xóa", "minus", "bg-(--error-bg) text-(--error-strong)"] };
+const PROPS = [
+  { id: 1, k: "add", area: "at", name: "Dùng công cụ AI an toàn khi soạn thảo văn bản", from: 0, to: 4, ref: "Điều 5, khoản 1", q: "Chuyên viên không đưa dữ liệu cá nhân, tài liệu mật vào công cụ trí tuệ nhân tạo khi soạn thảo văn bản.", s: "ok" },
+  { id: 2, k: "add", area: "at", name: "Xác thực hai lớp cho tài khoản công vụ", from: 0, to: 3, ref: "Điều 5, khoản 2", q: "Tài khoản công vụ phải bật xác thực hai lớp.", warn: "Có thể trùng với “Bảo vệ thiết bị”", s: "wait" },
+  { id: 3, k: "edit", area: "nv", name: "Ký số và xử lý hồ sơ điện tử", from: 5, to: 7, ref: "Điều 6, khoản 1", q: "Toàn bộ văn bản đi được ký số và xử lý trên hệ thống quản lý văn bản.", s: "wait" },
+  { id: 4, k: "edit", area: "nv", name: "Phân tích số liệu hành chính", from: 5, to: 5, ref: "Điều 6, khoản 2", q: "Báo cáo định kỳ phải kèm bảng số liệu và biểu đồ trực quan.", note: "Chỉ sửa mô tả, giữ nguyên điểm", s: "wait" },
+  { id: 5, k: "del", area: "at", name: "Bảo vệ môi trường khi dùng thiết bị", from: 5, to: 0, ref: "Điều 7, khoản 1", q: "Nội dung về tiết kiệm điện và xử lý thiết bị cũ thực hiện theo quy chế quản lý tài sản.", s: "wait" },
+  { id: 6, k: "add", area: "tt", name: "Tham gia tập huấn chuyển đổi số hằng năm", from: 0, to: 2, ref: "", q: "", warn: "Không tìm thấy đoạn căn cứ trong văn bản", s: "wait" },
+];
+const DOC = [
+  ["Điều 5. An toàn thông tin", [["1. ", 1], ["2. ", 2], ["3. Đơn vị phụ trách công nghệ thông tin hỗ trợ kiểm tra thiết bị sáu tháng một lần."]]],
+  ["Điều 6. Xử lý công việc trên môi trường số", [["1. ", 3], ["2. ", 4], ["3. Thời gian phản hồi hồ sơ điện tử không quá hai ngày làm việc."]]],
+  ["Điều 7. Nội dung chuyển sang văn bản khác", [["1. ", 5], ["2. Các nội dung còn lại giữ nguyên hiệu lực."]]],
+];
+let current = 2, areaSel = "at", editing = 0, balanceOpen = false, balanced = false;
+const areaOf = (id) => AREAS.find((a) => a.id === id);
+const delta = (p) => p.to - p.from;
+const signed = (n) => (n > 0 ? "+" + n : n < 0 ? "−" + -n : "0");
+const pending = () => PROPS.filter((p) => p.s === "wait").length;
+const rawTotal = () => 100 + sum(PROPS.filter((p) => p.s === "ok").map(delta));
+
+// ===== NGUYÊN TỐ =====
+const ic = (n, c = "size-4") => `<i data-lucide="${n}" class="${c} shrink-0"></i>`;
+const BTN = "inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium whitespace-nowrap outline-hidden transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+const B = { primary: BTN + " bg-primary text-primary-foreground hover:bg-primary-hover", outline: BTN + " border border-border-strong bg-surface text-foreground hover:bg-button-hover", ghost: BTN + " text-muted hover:bg-item-hover hover:text-foreground" };
+const btn = (v, label, icon, attr = "") => `<button type="button" class="${B[v]}" ${attr}>${icon ? ic(icon) : ""}${label}</button>`;
+const badge = (cls, label, icon) => `<span class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${cls}">${icon ? ic(icon, "size-3") : ""}${label}</span>`;
+const kind = (p) => badge(KIND[p.k][2], KIND[p.k][0], KIND[p.k][1]);
+const CARD = "rounded-2xl border border-border bg-surface";
+const TODO_ST = { late: "bg-(--error-bg) text-(--error-strong)", todo: "bg-(--neutral-bg) text-(--neutral)", wait: "bg-(--warning-bg) text-(--warning)" };
+const bar = (got, max) => `<div class="h-2 overflow-hidden rounded-full bg-secondary"><div class="h-full rounded-full bg-primary" style="width:${(got / max) * 100}%"></div></div>`;
+const quote = (p) => p.q
+  ? `<p class="border-l-2 border-border-strong pl-3 text-sm text-muted"><span class="font-medium text-foreground">${p.ref}.</span> ${p.q}</p>` : "";
+const warn = (p) => p.warn ? `<p class="flex items-start gap-2 text-sm text-(--warning)">${ic("triangle-alert", "mt-0.5 size-4")}<span>${p.warn}</span></p>` : p.note ? `<p class="text-sm text-muted">${p.note}</p>` : "";
+const pts = (p) => `<span class="text-sm font-medium whitespace-nowrap tabular-nums text-foreground">${p.k === "add" ? signed(p.to) : p.from === p.to ? p.to : p.from + " → " + p.to} điểm</span>`;
+const editor = (p) => editing !== p.id ? "" : `<div class="flex items-center gap-2 text-sm text-foreground"><span class="mr-auto">Điểm đề xuất</span>
+  <button type="button" aria-label="Giảm" data-step="${p.id},-1" class="grid size-10 cursor-pointer place-items-center rounded-xl border border-border-strong bg-surface hover:bg-button-hover">${ic("minus")}</button>
+  <b class="w-8 text-center font-medium tabular-nums">${p.to}</b>
+  <button type="button" aria-label="Tăng" data-step="${p.id},1" class="grid size-10 cursor-pointer place-items-center rounded-xl border border-border-strong bg-surface hover:bg-button-hover">${ic("plus")}</button></div>`;
+const actions = (p) => p.s === "wait"
+  ? `<div class="flex flex-wrap gap-2">${btn("primary", "Duyệt", "check", `data-act="ok,${p.id}"`)}${p.k !== "del" ? btn("outline", "Chỉnh", "", `data-edit="${p.id}"`) : ""}${btn("ghost", "Từ chối", "", `data-act="no,${p.id}"`)}</div>`
+  : `<div class="flex min-h-10 items-center justify-between gap-2">${p.s === "ok" ? badge("bg-(--success-bg) text-(--success)", "Đã duyệt", "check") : badge("bg-(--neutral-bg) text-(--neutral)", "Đã từ chối")}${btn("ghost", "Hoàn tác", "", `data-act="wait,${p.id}"`)}</div>`;
+
+// ===== MÀN DUYỆT =====
+function balancePlan() {
+  const now = AREAS.map((a) => a.max + sum(PROPS.filter((p) => p.s === "ok" && p.area === a.id).map(delta)));
+  const total = sum(now), exact = now.map((n) => (n * 100) / total), out = exact.map(Math.floor);
+  const order = exact.map((e, i) => [e - out[i], i]).sort((x, y) => y[0] - x[0]);
+  for (let i = 0; i < 100 - sum(exact.map(Math.floor)); i++) out[order[i][1]]++;
+  return AREAS.map((a, i) => [a.name, now[i], out[i]]);
+}
+function summary() {
+  const raw = rawTotal(), total = balanced ? 100 : raw, off = total - 100, left = pending();
+  const note = off ? `${off > 0 ? "Dư" : "Thiếu"} ${Math.abs(off)} điểm, cần cân lại` : "Đủ 100 điểm";
+  return `<section data-wf-block="1" class="${CARD} p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+      <div class="min-w-0 flex-1 basis-64">
+        <h2 class="text-base font-semibold text-foreground">Quy định chuyển đổi số hành chính</h2>
+        <p class="mt-1 text-sm text-muted">Số 00/QĐ-MẪU · ${left ? `Còn ${left} trong ${PROPS.length} đề xuất chờ duyệt` : "Đã xử lý hết đề xuất"}</p>
+      </div>
+      <div><p class="text-sm text-muted">Tổng điểm khung</p>
+        <p class="flex flex-wrap items-baseline gap-x-2"><b class="text-lg font-semibold tabular-nums text-foreground">${total}/100</b><span class="text-sm ${off ? "text-(--warning)" : "text-(--success)"}">${note}</span></p></div>
+      <div class="flex flex-wrap gap-2">${off ? btn("outline", "Cân lại điểm", "scale", "data-balance") : ""}${btn("primary", "Ban hành", "", left || off ? `disabled title="Duyệt hết đề xuất và cân đủ 100 điểm trước khi ban hành"` : "")}</div>
+    </div>
+    ${balanceOpen && off ? `<div class="mt-4 border-t border-border pt-4"><p class="mb-3 text-sm text-foreground">Gợi ý chia lại theo tỷ lệ giữa các lĩnh vực:</p>
+      <ul class="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">${balancePlan().map(([n, a, b]) => `<li class="flex justify-between gap-3 text-sm"><span class="text-muted">${n}</span><span class="whitespace-nowrap tabular-nums text-foreground ${a !== b ? "font-medium" : ""}">${a} → ${b}</span></li>`).join("")}</ul>
+      <div class="mt-4 flex gap-2">${btn("primary", "Áp dụng", "", "data-apply")}${btn("ghost", "Đóng", "", "data-balance")}</div></div>` : ""}
+  </section>`;
+}
+const docPane = () => `<section data-wf-block="2" class="${CARD} hidden p-6 lg:block">
+  <header class="mb-5 flex items-center justify-between gap-3"><h2 class="text-base font-semibold text-foreground">Văn bản gốc</h2><span class="text-sm whitespace-nowrap text-muted">Trang 3 / 8</span></header>
+  <div class="flex max-w-[65ch] flex-col gap-6 text-sm leading-7 text-foreground">${DOC.map(([h, ps]) => `<div><h3 class="mb-1 font-semibold">${h}</h3>${ps.map(([lead, id]) => {
+    if (!id) return `<p class="mt-2">${lead}</p>`;
+    const p = PROPS.find((x) => x.id === id), on = current === id;
+    return `<p class="mt-2">${lead}<mark id="q${id}" data-pick="${id}" class="cursor-pointer rounded px-1 py-0.5 text-foreground ${on ? "bg-(--mark-on) outline outline-primary" : "bg-(--mark)"}">${p.q}</mark> <span class="text-xs font-medium whitespace-nowrap text-muted">Đề xuất ${id}</span></p>`;
+  }).join("")}</div>`).join("")}</div></section>`;
+
+function reviewA() {
+  return summary() + `<div class="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_400px]">${docPane()}
+    <section data-wf-block="3" class="flex min-w-0 flex-col gap-3">${PROPS.map((p) => `<article data-pick="${p.id}" ${current === p.id ? 'aria-current="true"' : ""} class="flex cursor-pointer flex-col gap-3 rounded-2xl border bg-surface p-4 ${current === p.id ? "border-primary" : "border-border hover:border-border-strong"}">
+      <div class="flex items-center gap-2">${kind(p)}<span class="min-w-0 truncate text-sm text-muted">${areaOf(p.area).name}</span><span class="ml-auto">${pts(p)}</span></div>
+      <h3 class="text-base font-medium text-foreground">${p.name}</h3>
+      ${p.q ? `<p class="hidden text-sm text-muted lg:block">Căn cứ: ${p.ref}</p><div class="lg:hidden">${quote(p)}</div>` : ""}${warn(p)}${editor(p)}${current === p.id || p.s !== "wait" ? actions(p) : `<div class="lg:hidden">${actions(p)}</div>`}
+    </article>`).join("")}</section></div>`;
+}
+function reviewB() {
+  const p = PROPS.find((x) => x.id === current), a = areaOf(p.area);
+  const side = (title, body) => `<div class="rounded-xl border border-border-strong p-4"><h4 class="mb-2 text-sm text-muted">${title}</h4>${body}</div>`;
+  const none = `<p class="text-sm text-muted">Không có trong khung</p>`;
+  const val = (n) => `<p class="text-base font-medium text-foreground">${p.name}</p><p class="mt-1 text-sm tabular-nums text-muted">${n} điểm</p>`;
+  return summary() + `<div class="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <section data-wf-block="4" class="${CARD} flex min-w-0 flex-col gap-5 p-5 sm:p-6">
+      <div class="flex flex-wrap items-center gap-2">${kind(p)}<span class="text-sm text-muted">${a.name}</span>
+        <div class="ml-auto flex items-center gap-2"><button type="button" aria-label="Đề xuất trước" data-pick="${Math.max(1, p.id - 1)}" class="grid size-10 cursor-pointer place-items-center rounded-xl text-muted hover:bg-item-hover">${ic("chevron-left")}</button><span class="text-sm tabular-nums text-foreground">${p.id} / ${PROPS.length}</span><button type="button" aria-label="Đề xuất sau" data-pick="${Math.min(PROPS.length, p.id + 1)}" class="grid size-10 cursor-pointer place-items-center rounded-xl text-muted hover:bg-item-hover">${ic("chevron-right")}</button></div></div>
+      <h2 class="text-lg font-semibold text-foreground">${p.name}</h2>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">${side("Khung hiện tại", p.k === "add" ? none : val(p.from))}${side("Sau khi duyệt", p.k === "del" ? none : val(p.to))}</div>
+      ${p.q ? `<div><h3 class="mb-2 text-sm font-medium text-foreground">Căn cứ trong văn bản</h3>${quote(p)}</div>` : ""}${warn(p)}${editor(p)}
+      <div class="border-t border-border pt-5">${actions(p)}</div>
+    </section>
+    <section data-wf-block="5" class="${CARD} p-2 pt-7"><ul class="flex flex-col gap-1">${PROPS.map((x) => `<li><button type="button" data-pick="${x.id}" ${x.id === current ? 'aria-current="true"' : ""} class="flex w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${x.id === current ? "bg-secondary font-medium text-foreground" : "text-foreground hover:bg-item-hover"}">
+      <span class="mt-0.5 ${x.s === "ok" ? "text-(--success)" : "text-muted"}">${ic(x.s === "ok" ? "circle-check" : x.s === "no" ? "circle-x" : "circle")}</span><span class="min-w-0">${x.name}</span></button></li>`).join("")}</ul></section></div>`;
+}
+function reviewC() {
+  const cols = "lg:grid-cols-[72px_minmax(0,1.3fr)_88px_minmax(0,1.4fr)_250px]";
+  const groups = AREAS.filter((a) => PROPS.some((p) => p.area === a.id));
+  return summary() + `<section data-wf-block="6" class="${CARD} overflow-hidden pt-6 lg:pt-0">
+    <div class="hidden gap-4 border-b border-border px-8 py-3 text-sm text-muted lg:grid ${cols}"><span>Loại</span><span>Tiêu chí</span><span class="text-right">Điểm</span><span>Căn cứ</span><span>Quyết định</span></div>
+    ${groups.map((a) => { const add = sum(PROPS.filter((p) => p.area === a.id && p.s !== "no").map(delta)); return `<div class="flex items-center justify-between gap-3 bg-background px-5 py-2.5 text-sm lg:px-8"><h3 class="font-medium text-foreground">${a.name}</h3><span class="whitespace-nowrap tabular-nums text-muted">${a.max} → ${a.max + add} điểm nếu duyệt hết</span></div>
+      <ul class="divide-y divide-border">${PROPS.filter((p) => p.area === a.id).map((p) => `<li class="grid grid-cols-1 gap-3 px-5 py-4 lg:items-start lg:gap-4 lg:px-8 ${cols}">
+        <div class="lg:pt-2.5">${kind(p)}</div><h4 class="text-sm font-medium text-foreground lg:pt-2.5">${p.name}</h4>
+        <div class="text-sm tabular-nums text-foreground lg:pt-2.5 lg:text-right">${p.from === p.to ? p.to : `${p.from} → ${p.to}`}<span class="lg:hidden"> điểm</span></div>
+        <div class="flex flex-col gap-2 lg:pt-2.5">${p.q ? `<p class="text-sm text-muted"><span class="font-medium text-foreground">${p.ref}.</span> ${p.q}</p>` : ""}${warn(p)}</div>
+        <div class="flex flex-col gap-3">${editor(p)}${actions(p).replaceAll("px-4", "px-3").replace("bg-primary text-primary-foreground hover:bg-primary-hover", "border border-border-strong bg-surface text-foreground hover:bg-button-hover")}</div></li>`).join("")}</ul>`; }).join("")}</section>`;
+}
+
+// ===== MÀN TỔNG QUAN =====
+function ladder() {
+  return `<div class="relative pt-9"><div class="absolute top-0 -translate-x-1/2 rounded-lg bg-primary px-2 py-1 text-xs font-medium whitespace-nowrap text-primary-foreground" style="left:${SCORE}%">${SCORE} điểm</div>
+    <div class="absolute top-6 h-7 w-0.5 -translate-x-1/2 bg-primary" style="left:${SCORE}%"></div>
+    <div class="flex h-4 gap-1">${LEVELS.map(([f, t]) => { const fill = Math.max(0, Math.min(1, (SCORE - f) / (t - f))) * 100; return `<div class="overflow-hidden rounded-sm bg-secondary first:rounded-l-full last:rounded-r-full" style="flex:${t - f} 1 0"><div class="h-full bg-primary/60" style="width:${fill}%"></div></div>`; }).join("")}</div>
+    <div class="mt-3 hidden gap-1 sm:flex">${LEVELS.map(([f, t, n]) => { const on = SCORE >= f && SCORE < t; return `<div class="min-w-0" style="flex:${t - f} 1 0"><p class="text-xs tabular-nums text-muted">${f}</p><p class="text-sm whitespace-nowrap ${on ? "font-semibold text-foreground" : "text-muted"}">${n}</p></div>`; }).join("")}</div>
+    <ul class="mt-4 flex flex-col gap-2 sm:hidden">${LEVELS.map(([f, t, n]) => { const on = SCORE >= f && SCORE < t; return `<li class="flex justify-between text-sm ${on ? "font-semibold text-foreground" : "text-muted"}"><span>${n}</span><span class="tabular-nums">${f}–${t === 100 ? 100 : t - 1}</span></li>`; }).join("")}</ul></div>`;
+}
+const todoRow = (x) => `<li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center"><div class="min-w-0 flex-1"><p class="text-sm font-medium text-foreground">${x.t}</p><p class="mt-1 text-sm text-muted">${x.d}</p></div>
+  <div class="flex flex-wrap items-center gap-3 sm:shrink-0 sm:flex-nowrap">${badge(TODO_ST[x.s], x.st)}<span class="w-16 text-right text-sm font-medium whitespace-nowrap tabular-nums text-foreground">+${x.p} điểm</span><span class="ml-auto flex justify-end sm:w-40">${x.s === "wait" ? btn("ghost", "Xem lại") : btn("outline", "Nộp minh chứng")}</span></div></li>`;
+const headline = (extra = "") => `<div class="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p class="text-sm text-muted">Điểm năng lực số của bạn</p><p class="mt-1 flex items-baseline gap-2"><b class="text-2xl font-semibold tabular-nums text-foreground">${SCORE}</b><span class="text-sm text-muted">/ 100 · Mức Khá</span></p></div><p class="text-sm text-foreground">Còn <b class="font-semibold">${80 - SCORE} điểm</b> để lên mức Tốt</p>${extra}</div>`;
+const areaBars = () => `<ul class="grid grid-cols-1 gap-x-10 gap-y-5 lg:grid-cols-2">${AREAS.map((a) => `<li><div class="mb-2 flex justify-between gap-3 text-sm"><span class="flex min-w-0 items-center gap-2 text-foreground"><span class="text-muted">${ic(a.icon)}</span>${a.name}</span><span class="whitespace-nowrap tabular-nums text-muted">${a.got}/${a.max}</span></div>${bar(a.got, a.max)}</li>`).join("")}</ul>`;
+
+function homeA() {
+  return `<section data-wf-block="1" class="${CARD} p-5 sm:p-6">${headline()}${ladder()}</section>
+  <section data-wf-block="2" class="${CARD} px-5 pt-5 pb-1 sm:px-6"><h2 class="text-base font-semibold text-foreground">Làm gì để lên mức Tốt</h2><p class="mt-1 text-sm text-muted">Hoàn thành cả ba việc thì bạn đạt ${SCORE + sum(TODO.map((x) => x.p))} điểm.</p><ul class="mt-2 divide-y divide-border">${TODO.map(todoRow).join("")}</ul></section>
+  <section data-wf-block="3" class="${CARD} p-5 sm:p-6"><h2 class="mb-5 text-base font-semibold text-foreground">Điểm theo lĩnh vực</h2>${areaBars()}</section>`;
+}
+function homeB() {
+  const a = areaOf(areaSel);
+  return `<section data-wf-block="1" class="${CARD} p-5 sm:p-6">${headline()}${ladder()}</section>
+  <div class="grid grid-cols-1 items-start gap-3 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <section data-wf-block="4" class="${CARD} p-2 pt-7"><ul class="flex flex-col gap-1">${AREAS.map((x) => `<li><button type="button" data-area="${x.id}" ${x.id === areaSel ? 'aria-current="true"' : ""} class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-foreground ${x.id === areaSel ? "bg-secondary font-medium" : "hover:bg-item-hover"}"><span class="text-muted">${ic(x.icon)}</span><span class="min-w-0 flex-1">${x.name}</span><span class="tabular-nums text-muted">${x.got}/${x.max}</span></button></li>`).join("")}</ul></section>
+    <section data-wf-block="5" class="${CARD} p-5 sm:p-6"><header class="flex items-baseline justify-between gap-3"><h2 class="text-base font-semibold text-foreground">${a.name}</h2><span class="text-sm whitespace-nowrap tabular-nums text-muted">Còn thiếu ${a.max - a.got} điểm</span></header>
+      <ul class="mt-2 divide-y divide-border">${a.items.map(([n, g, m]) => { const t = TODO.find((x) => x.t === n); return `<li class="flex flex-col gap-3 py-4"><div class="flex items-start justify-between gap-3 text-sm"><span class="font-medium text-foreground">${n}</span><span class="whitespace-nowrap tabular-nums text-muted">${g}/${m}</span></div>${bar(g, m)}${t ? `<div class="flex flex-wrap items-center gap-3"><p class="min-w-0 flex-1 basis-48 text-sm text-muted">${t.d}</p>${badge(TODO_ST[t.s], t.st)}${t.s === "wait" ? "" : btn("outline", "Nộp minh chứng")}</div>` : ""}</li>`; }).join("")}</ul></section></div>`;
+}
+function homeC() {
+  const node = ([f, t, n], i) => {
+    const done = SCORE >= t, on = SCORE >= f && !done, next = f === 80;
+    return `<li class="relative flex gap-4 pb-8 last:pb-0">${i < 3 ? `<span class="absolute top-8 bottom-0 left-4 w-px -translate-x-1/2 ${done ? "bg-primary" : "bg-secondary"}"></span>` : ""}
+      <span class="grid size-8 shrink-0 place-items-center rounded-full ${done ? "bg-primary text-primary-foreground" : on ? "border-2 border-primary bg-surface text-primary" : "bg-secondary text-muted"}">${ic(done ? "check" : on ? "map-pin" : "lock")}</span>
+      <div class="min-w-0 flex-1 pt-1"><div class="flex justify-between gap-3"><h3 class="text-base ${on ? "font-semibold" : "font-medium"} ${done || on || next ? "text-foreground" : "text-muted"}">${n}</h3><span class="text-sm whitespace-nowrap tabular-nums text-muted">${f}–${t === 100 ? 100 : t - 1} điểm</span></div>
+      ${on ? `<p class="mt-1 text-sm text-foreground">Bạn đang ở đây: ${SCORE} điểm</p>` : ""}${next ? `<p class="mt-1 text-sm text-muted">Còn ${80 - SCORE} điểm, chọn trong các việc sau:</p><ul class="mt-1 divide-y divide-border">${TODO.map(todoRow).join("")}</ul>` : ""}</div></li>`;
+  };
+  return `<section data-wf-block="6" class="${CARD} p-5 sm:p-6"><h2 class="mb-6 pl-3 text-base font-semibold text-foreground">Lộ trình của bạn</h2><ol>${LEVELS.slice(1).map(node).join("")}</ol></section>
+  <section data-wf-block="3" class="${CARD} p-5 sm:p-6"><h2 class="mb-5 text-base font-semibold text-foreground">Điểm theo lĩnh vực</h2>${areaBars()}</section>`;
+}
+
+// ===== TRẠNG THÁI, KHUNG APP =====
+const isReview = state.man === "duyet";
+function otherState() {
+  if (state.tt === "dang-tai") return `<div aria-busy="true" class="flex animate-pulse flex-col gap-3 motion-reduce:animate-none"><p class="text-sm text-muted">${isReview ? "Chatbot đang đọc văn bản, trang 3 trong 8…" : "Đang tải điểm của bạn…"}</p><div class="${CARD} h-28 p-6"><div class="h-4 w-1/3 rounded bg-secondary"></div><div class="mt-5 h-4 rounded bg-secondary"></div></div>${[1, 2, 3].map(() => `<div class="${CARD} p-6"><div class="h-4 w-1/2 rounded bg-secondary"></div><div class="mt-3 h-4 w-3/4 rounded bg-secondary"></div></div>`).join("")}</div>`;
+  const err = state.tt === "loi";
+  const [t, d, b, i] = isReview
+    ? err ? ["Chatbot không đọc được văn bản", "Kết nối tới chatbot bị ngắt. Văn bản đã tải lên vẫn còn.", "Thử lại", "rotate-cw"] : ["Chưa có đề xuất nào chờ duyệt", "Tải văn bản lên để chatbot so với khung năng lực hiện tại.", "Tải văn bản lên", "upload"]
+    : err ? ["Không tải được điểm của bạn", "Kiểm tra kết nối mạng rồi thử lại.", "Thử lại", "rotate-cw"] : ["Bạn chưa có điểm", "Tự đánh giá lần đầu để biết mình đang ở mức nào.", "Bắt đầu tự đánh giá", ""];
+  return `<div ${err ? 'role="alert"' : ""} class="${CARD} flex flex-col items-center gap-4 px-6 py-16 text-center"><div><p class="text-base font-medium ${err ? "text-(--error-text)" : "text-foreground"}">${t}</p><p class="mt-1 text-sm text-muted">${d}</p></div><div class="flex flex-wrap justify-center gap-2">${btn(err ? "outline" : "primary", b, i)}${err && isReview ? btn("ghost", "Dùng chatbot khác") : ""}</div></div>`;
+}
+const NAV = isReview
+  ? [["layout-dashboard", "Tổng quan"], ["list-tree", "Khung năng lực"], ["file-text", "Văn bản"], ["list-checks", "Duyệt đề xuất", 1], ["clipboard-check", "Đánh giá"], ["settings", "Cài đặt"]]
+  : [["layout-dashboard", "Tổng quan", 1], ["list-tree", "Khung năng lực"], ["clipboard-check", "Đánh giá của tôi"], ["settings", "Cài đặt"]];
+const navHtml = () => `<div class="flex h-14 items-center gap-2 px-4 text-sm font-semibold text-foreground"><span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">${ic("gauge")}</span>Khung năng lực số</div>
+  <nav class="flex flex-col gap-1 p-2">${NAV.map(([i, n, on]) => `<a href="#" onclick="return false" ${on ? 'aria-current="page"' : ""} class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm ${on ? "bg-(--nav-on) font-medium text-(--nav-on-text)" : "text-foreground hover:bg-item-hover"}">${ic(i)}<span class="flex-1">${n}</span>${on && isReview && state.tt === "du-lieu" && pending() ? `<span class="text-xs tabular-nums">${pending()}</span>` : ""}</a>`).join("")}</nav>`;
+let bot = "Claude";
+const botMenu = () => `<details class="relative" data-bot><summary class="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl border border-border-strong bg-surface px-3 text-sm text-foreground hover:bg-button-hover [&::-webkit-details-marker]:hidden"><span class="hidden sm:inline">${ic("bot")}</span><span class="hidden text-muted sm:inline">Chatbot:</span>${bot}${ic("chevron-down")}</summary>
+  <div class="absolute right-0 z-20 mt-2 flex w-56 flex-col gap-1 rounded-xl border border-border bg-surface-overlay p-1 shadow-popover">${["Claude", "Gemini", "ChatGPT"].map((n) => `<button type="button" data-botname="${n}" class="flex h-10 cursor-pointer items-center justify-between rounded-lg px-3 text-sm text-foreground hover:bg-item-hover">${n}${n === bot ? ic("check") : ""}</button>`).join("")}</div></details>`;
+
+function render() {
+  if (state.kho === "mobile" && !params.has("frame")) return;
+  const views = isReview ? { a: reviewA, b: reviewB, c: reviewC } : { a: homeA, b: homeB, c: homeC };
+  const user = isReview ? ["QT", "Quản trị"] : ["PT", "Nguyễn Thị Phương Thảo"];
+  const dark = state.mau === "mau" && state.kieu === "dark-sidebar" ? "force-dark" : "";
+  document.getElementById("wf-design").innerHTML = `<div class="flex min-h-dvh bg-background font-sans text-foreground">
+    <aside class="wf-sidebar ${dark} sticky top-0 hidden h-dvh w-60 shrink-0 border-r border-border bg-surface lg:block">${navHtml()}</aside>
+    <div class="wf-main min-w-0 flex-1"><header class="flex h-14 items-center gap-3 border-b border-border bg-surface px-4 sm:px-6">
+      <button type="button" data-wf-menu aria-label="Mở menu" class="-ml-2 grid size-10 cursor-pointer place-items-center rounded-xl hover:bg-item-hover lg:hidden">${ic("menu", "size-5")}</button>
+      <h1 class="mr-auto min-w-0 truncate text-xl font-semibold text-foreground">${isReview ? "Duyệt đề xuất" : "Tổng quan"}</h1>${isReview ? botMenu() : ""}
+      <span class="flex items-center gap-2 text-sm text-foreground"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-medium">${user[0]}</span><span class="hidden whitespace-nowrap md:inline">${user[1]}</span></span></header>
+      <div class="mx-auto flex max-w-6xl flex-col gap-3 p-4 sm:p-6">${state.tt === "du-lieu" ? views[state.v]() : otherState()}</div></div></div>
+    <div data-wf-menu class="wf-scrim"></div><aside class="wf-drawer wf-sidebar ${dark} bg-surface">${navHtml()}</aside>`;
+  requestAnimationFrame(() => requestAnimationFrame(placeBlockNumbers));
+}
+new MutationObserver(() => { if (document.querySelector("i[data-lucide]")) lucide.createIcons(); }).observe(document.body, { childList: true, subtree: true });
+document.addEventListener("click", (e) => {
+  const hit = (s) => e.target.closest(s);
+  const openBot = document.querySelector("[data-bot][open]");
+  if (openBot && !openBot.contains(e.target)) openBot.open = false;
+  let el;
+  if (hit("[data-wf-menu]")) return document.body.toggleAttribute("data-menu-open");
+  if ((el = hit("[data-botname]"))) bot = el.dataset.botname;
+  else if ((el = hit("[data-act]"))) { const [s, id] = el.dataset.act.split(","); PROPS[id - 1].s = s; editing = 0; balanced = balanceOpen = false; current = +id; if (s !== "wait") { const n = PROPS.find((p) => p.s === "wait" && p.id > id) || PROPS.find((p) => p.s === "wait"); if (n) current = n.id; } }
+  else if ((el = hit("[data-edit]"))) { editing = editing === +el.dataset.edit ? 0 : +el.dataset.edit; current = +el.dataset.edit; }
+  else if ((el = hit("[data-step]"))) { const [id, d] = el.dataset.step.split(","); PROPS[id - 1].to = Math.max(1, PROPS[id - 1].to + +d); }
+  else if (hit("[data-balance]")) balanceOpen = !balanceOpen;
+  else if (hit("[data-apply]")) { balanced = true; balanceOpen = false; }
+  else if ((el = hit("[data-area]"))) areaSel = el.dataset.area;
+  else if ((el = hit("[data-pick]"))) { if (current === +el.dataset.pick) return; current = +el.dataset.pick; }
+  else return;
+  render();
+});
+document.addEventListener("keydown", (e) => { const b = document.querySelector("[data-bot][open]"); if (e.key === "Escape" && b) b.open = false; });
+render();
+</script></body></html>
