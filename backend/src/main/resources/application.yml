@@ -6,7 +6,8 @@ server:
       timeout: 30m
       cookie:
         http-only: true
-        same-site: strict
+        # lax: Google chuyển trình duyệt về từ trang khác, cookie strict sẽ không được gửi kèm.
+        same-site: lax
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://127.0.0.1:5433/competency}
@@ -17,6 +18,14 @@ spring:
       # Chạy từ thư mục backend/, giao diện nằm cạnh đó.
       static-locations: file:${FRONTEND_DIR:../frontend/}
 app:
+  # Chatbot tra cứu. Để trống key-file thì khung chat trả lời theo luật có sẵn.
+  gemini:
+    key-file: ${GEMINI_KEY_FILE:}
+    # Đổi model bằng biến GEMINI_MODEL. Bản lite trả lời nhanh, ít bị quá tải hơn bản flash.
+    model: ${GEMINI_MODEL:gemini-flash-lite-latest}
+    # Các model quản trị được chọn ở màn Cài đặt.
+    models: gemini-flash-lite-latest,gemini-3.5-flash
+    base-url: https://generativelanguage.googleapis.com
   # Tài khoản quản trị đầu tiên, chỉ tạo khi database chưa có người dùng nào.
   admin:
     username: ${APP_ADMIN_USERNAME:admin}

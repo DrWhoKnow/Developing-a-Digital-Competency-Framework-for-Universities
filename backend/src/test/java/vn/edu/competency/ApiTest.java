@@ -17,11 +17,13 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-@SpringBootTest
+// Test không đọc khóa Google hay email trong config/ của máy đang chạy.
+@SpringBootTest(properties = {"app.google.client-file=", "app.dev-google.email=", "app.gemini.key-file="})
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @Import(ApiTest.Database.class)
@@ -37,6 +39,28 @@ class ApiTest {
     }
 
     @Autowired MockMvc mvc;
+
+    @Test
+    void googleLetsInOnlyVerifiedKnownEmails(@Autowired GoogleUsers google, @Autowired Users users) {
+        users.linkEmail("moi", "Moi@Example.test");
+        org.junit.jupiter.api.Assertions.assertEquals("moi", google.accountFor("moi@example.test", true).username());
+        for (var attempt : new Object[][] {{"moi@example.test", false}, {"moi@example.test", null}, {"la@example.test", true}, {null, true}}) {
+            org.junit.jupiter.api.Assertions.assertThrows(OAuth2AuthenticationException.class,
+                    () -> google.accountFor((String) attempt[0], (Boolean) attempt[1]));
+        }
+    }
+
+    @Test
+    void chatNeedsLoginCsrfAndAKey() throws Exception {
+        var body = """
+                {"message":"Tôi được mấy điểm?","history":[]}""";
+        mvc.perform(post("/api/chat").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/chat").with(user("thao")).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/chat").with(user("thao")).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isServiceUnavailable());
+    }
 
     @Test
     void anonymousGetsNoData() throws Exception {
@@ -59,9 +83,21 @@ class ApiTest {
 
     @Test
     void sampleFrameworkAddsUpTo100(@Autowired FrameworkQueries framework) {
-        var total = framework.current(null).areas().stream()
+        var total = framework.current(1, null).areas().stream()
                 .flatMap(a -> a.criteria().stream()).mapToInt(FrameworkQueries.Criterion::maxPoints).sum();
         org.junit.jupiter.api.Assertions.assertEquals(100, total);
+    }
+
+    @Test
+    void bothRolesSeeThePublishedVersion() throws Exception {
+        for (var name : new String[] {"thao", "admin"}) {
+            mvc.perform(get("/api/framework").with(user(name)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.version").value("1.0"))
+                    .andExpect(jsonPath("$.publishedOn").isNotEmpty())
+                    .andExpect(jsonPath("$.areas[0].criteria[0].points").value(0)); // không lộ điểm cá nhân
+        }
+        mvc.perform(get("/api/overview").with(user("thao"))).andExpect(jsonPath("$.version").value("1.0"));
     }
 
     @Test

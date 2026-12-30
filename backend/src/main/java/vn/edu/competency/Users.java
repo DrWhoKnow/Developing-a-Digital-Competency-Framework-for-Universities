@@ -25,6 +25,18 @@ class Users {
                 .optional();
     }
 
+    Optional<Account> findByEmail(String email) {
+        return db.sql("SELECT id, username, password_hash, full_name, role FROM app_user WHERE email = lower(?)")
+                .param(email)
+                .query(Account.class)
+                .optional();
+    }
+
+    /** Cho phép tài khoản này đăng nhập bằng Google với email đã cho. */
+    void linkEmail(String username, String email) {
+        db.sql("UPDATE app_user SET email = lower(?) WHERE username = ?").params(email, username).update();
+    }
+
     boolean isEmpty() {
         return db.sql("SELECT count(*) FROM app_user").query(Long.class).single() == 0;
     }

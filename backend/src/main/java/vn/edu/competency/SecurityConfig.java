@@ -1,5 +1,6 @@
 package vn.edu.competency;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -9,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
@@ -17,9 +19,16 @@ import org.springframework.security.web.authentication.logout.HttpStatusReturnin
 class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, ObjectProvider<ClientRegistrationRepository> google,
+            GoogleUsers googleUsers) throws Exception {
+        if (google.getIfAvailable() != null) {
+            http.oauth2Login(o -> o
+                    .userInfoEndpoint(u -> u.oidcUserService(googleUsers))
+                    .successHandler((request, response, auth) -> response.sendRedirect("/"))
+                    .failureHandler((request, response, error) -> response.sendRedirect("/?loi=google")));
+        }
         http.authorizeHttpRequests(a -> a
-                        .requestMatchers("/api/login").permitAll()
+                        .requestMatchers("/api/login", "/api/login-options").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll()) // tệp giao diện tĩnh, không chứa dữ liệu

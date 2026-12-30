@@ -4,20 +4,28 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
 class FrameworkQueries {
 
-    record Criterion(String name, int points, int maxPoints) {}
+    record Criterion(String name, int points, int maxPoints, boolean needsReview) {} // needsReview: điểm bị hạ khi đổi khung
     record Area(String code, String name, String icon, String group, List<Criterion> criteria) {}
     record Level(String name, int minPoints) {}
-    record Framework(String version, List<Area> areas, List<Level> levels) {}
+    record Framework(String version, LocalDate publishedOn, List<Area> areas, List<Level> levels) {}
     record Task(String criterion, String area, String description, int points, String status, LocalDate dueDate) {}
 
-    private record Row(String code, String areaName, String icon, String groupCode, String criterion, int points, int maxPoints) {}
+    /** Dữ liệu của đúng một người, theo khung đang áp dụng. */
+    record Overview(int score, String version, LocalDate publishedOn, List<Area> areas, List<Level> levels, List<Task> tasks) {}
+    record Version(long id, String label, LocalDate publishedOn) {}
+    private record Row(String code, String areaName, String icon, String groupCode, String criterion, int points, int maxPoints, boolean needsReview) {}
+
+    /** Mã khung đang áp dụng của một nhóm: bản ban hành mới nhất. Tham số là số nên ghép thẳng vào SQL được. */
+    static String currentOf(long groupId) {
+        return "(SELECT id FROM framework_version WHERE published_at IS NOT NULL AND group_id = " + groupId
+                + " ORDER BY published_at DESC, id DESC LIMIT 1)";
+    }
 
     private final JdbcClient db;
 
@@ -25,49 +33,82 @@ class FrameworkQueries {
         this.db = db;
     }
 
-    /** Khung đã ban hành mới nhất, kèm điểm của đúng người dùng được truyền vào (null: không kèm điểm). */
-    Framework current(Long userId) {
-        var version = db.sql("""
-                SELECT id, label FROM framework_version
-                WHERE published_at IS NOT NULL ORDER BY published_at DESC, id DESC LIMIT 1""")
-                .query((rs, n) -> Map.entry(rs.getLong("id"), rs.getString("label")))
-                .single();
+    /** Khung đã ban hành mới nhất của một nhóm, kèm điểm của đúng người dùng được truyền vào (null: không kèm điểm). */
+    Framework current(long groupId, Long userId) {
+        return load(publishedVersions(groupId).getFirst(), userId);
+    }
+
+    long groupOf(long userId) {
+        return db.sql("SELECT group_id FROM app_user WHERE id = ?").param(userId).query(Long.class).single();
+    }
+
+    /** Mới nhất đứng đầu. */
+    List<Version> publishedVersions(long groupId) {
+        return db.sql("""
+                SELECT id, label, (published_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS published_on
+                FROM framework_version
+                WHERE published_at IS NOT NULL AND group_id = ? ORDER BY published_at DESC, id DESC""")
+                .param(groupId)
+                .query(Version.class)
+                .list();
+    }
+
+    /** Theo khung của nhóm người đó đang đứng. */
+    Overview overview(long userId) {
+        var f = current(groupOf(userId), userId);
+        int score = f.areas().stream().flatMap(a -> a.criteria().stream()).mapToInt(Criterion::points).sum();
+        return new Overview(score, f.version(), f.publishedOn(), f.areas(), f.levels(), openTasks(userId));
+    }
+
+    /** Một bản đã ban hành bất kỳ, không kèm điểm. */
+    java.util.Optional<Framework> published(long versionId) {
+        return db.sql("""
+                SELECT id, label, (published_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS published_on
+                FROM framework_version WHERE published_at IS NOT NULL AND id = ?""")
+                .param(versionId).query(Version.class).optional().map(v -> load(v, null));
+    }
+
+    Framework load(Version version, Long userId) {
 
         var rows = db.sql("""
                 SELECT a.code, a.name AS area_name, a.icon, a.group_code, c.name AS criterion,
-                       coalesce(s.points, 0) AS points, c.max_points
+                       coalesce(s.points, 0) AS points, c.max_points,
+                       coalesce(s.needs_review, false) AS needs_review
                 FROM area a
                 JOIN criterion c ON c.area_id = a.id
                 LEFT JOIN score s ON s.criterion_id = c.id AND s.user_id = :user
                 WHERE a.version_id = :version
                 ORDER BY a.position, c.position""")
                 .param("user", userId == null ? -1 : userId)
-                .param("version", version.getKey())
+                .param("version", version.id())
                 .query(Row.class)
                 .list();
 
         var areas = new LinkedHashMap<String, Area>();
         for (var r : rows) {
             areas.computeIfAbsent(r.code(), code -> new Area(code, r.areaName(), r.icon(), r.groupCode(), new ArrayList<>()))
-                    .criteria().add(new Criterion(r.criterion(), r.points(), r.maxPoints()));
+                    .criteria().add(new Criterion(r.criterion(), r.points(), r.maxPoints(), r.needsReview()));
         }
 
         var levels = db.sql("SELECT name, min_points FROM score_level WHERE version_id = ? ORDER BY min_points")
-                .param(version.getKey())
+                .param(version.id())
                 .query(Level.class)
                 .list();
 
-        return new Framework(version.getValue(), List.copyOf(areas.values()), levels);
+        return new Framework(version.label(), version.publishedOn(), List.copyOf(areas.values()), levels);
     }
 
+    /** Điểm được cộng không vượt phần còn thiếu của tiêu chí (mức tối đa có thể đã giảm ở bản khung mới). */
     List<Task> openTasks(long userId) {
         return db.sql("""
-                SELECT c.name AS criterion, a.name AS area, t.description, t.points, t.status, t.due_date
+                SELECT c.name AS criterion, a.name AS area, t.description,
+                       least(t.points, c.max_points - coalesce(s.points, 0)) AS points, t.status, t.due_date
                 FROM task t
+                LEFT JOIN score s ON s.user_id = t.user_id AND s.criterion_id = t.criterion_id
                 JOIN criterion c ON c.id = t.criterion_id
                 JOIN area a ON a.id = c.area_id
-                WHERE t.user_id = ? AND t.status <> 'DONE'
-                ORDER BY (t.status = 'WAITING'), t.due_date NULLS LAST, t.id""")
+                WHERE t.user_id = ? AND t.status <> 'DONE' AND a.version_id = %s
+                ORDER BY (t.status = 'WAITING'), t.due_date NULLS LAST, t.id""".formatted(currentOf(groupOf(userId))))
                 .param(userId)
                 .query(Task.class)
                 .list();

@@ -1,1 +1,4 @@
 target/
+# Cấu hình riêng của máy này và khóa bí mật: không đưa lên Git.
+config/
+client_secret*.json

@@ -19,7 +19,11 @@ Skill evon:ui-ux đọc file này trước khi dựng. Sửa tay được; file 
 - Chatbot của người dùng ngoài admin không có quyền thêm, sửa, xóa
 
 ## Màn đã dựng
-- Duyệt đề xuất (admin): văn bản gốc bên trái, danh sách đề xuất bên phải
+- Duyệt đề xuất (admin): văn bản bên trái, đề xuất bên phải; admin tự thêm, chỉnh mọi trường, xóa; đề xuất đã duyệt đưa vào bản nháp khung
 - Tổng quan (chuyên viên): hai kiểu xem "Việc cần làm" và "Theo lĩnh vực", người dùng tự chọn
-- Văn bản (admin): khung tải tệp, danh sách văn bản và trạng thái đọc
-- Cài đặt chatbot (admin): chatbot đang dùng cho từng việc, kết nối khóa API
+- Khung năng lực: phiên bản và mốc điểm ở trên, mỗi lĩnh vực một thẻ, hai cột. Admin chọn phiên bản và sửa bản nháp ngay trên bố cục đó: thêm, sửa, xóa lĩnh vực, tiêu chí, mốc điểm. Mỗi nhóm đối tượng một khung riêng, chọn bằng ô “Nhóm” ở đầu màn
+- Tổng quan (admin): Cần xử lý, phân bố mức và điểm theo lĩnh vực, danh sách chuyên viên (chỉ xem)
+- Văn bản (admin): khung tải tệp, danh sách văn bản và trạng thái đọc (đang ẩn khỏi menu)
+- Nội dung chatbot (admin): Hỏi đáp chung ở trên; dưới là tiêu chí theo lĩnh vực, mở từng dòng để nhập Mô tả và Cách nâng điểm, lưu là dùng ngay. Trên cùng là Câu chưa trả lời được, không kèm tên
+- Khung chat: hội thoại được lưu; dưới mỗi câu trả lời của Gemini có Hữu ích / Chưa đúng
+- Cài đặt chatbot (admin): bật/tắt, model Gemini, số câu mỗi người mỗi ngày; một nút Lưu
