@@ -101,8 +101,9 @@ Mỗi nhóm có khung, bản nháp và phiên bản riêng. Các API `overview`,
 
 | Biến | Giá trị |
 | --- | --- |
-| `DB_URL` | `jdbc:postgresql://<host>:<port>/<database>` |
-| `DB_USER`, `DB_PASSWORD` | tài khoản database |
+| `DATABASE_URL` | `postgres://user:pass@host:port/db`, nhiều nhà cung cấp tự cấp biến này khi thêm database |
+| `DB_URL` | `jdbc:postgresql://<host>:<port>/<database>`, chỉ cần khi không có `DATABASE_URL` |
+| `DB_USER`, `DB_PASSWORD` | tài khoản database, đi cùng `DB_URL` |
 | `APP_ADMIN_USERNAME`, `APP_ADMIN_PASSWORD` | quản trị viên đầu tiên, chỉ tạo khi database trống |
 | `GEMINI_API_KEY` | tùy chọn; không có thì chatbot trả lời theo luật có sẵn |
 
