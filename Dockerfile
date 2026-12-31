@@ -5,10 +5,15 @@ COPY backend/pom.xml .
 COPY backend/src ./src
 # Test cần Docker (Testcontainers) nên chạy trên máy lập trình, không chạy lúc build.
 RUN mvn -B -q package -DskipTests
+# Tách jar thành app.jar + lib/ để JVM nạp lớp nhanh hơn.
+RUN cp target/*.jar app.jar && java -Djarmode=tools -jar app.jar extract --destination out
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /src/target/*.jar app.jar
+COPY --from=build /src/out ./
+# Gói Free của nhà cung cấp chỉ chờ 30 giây. Khởi động thử một lần lúc build (không cần database)
+# để ghi sẵn các lớp đã nạp vào app.jsa, lần chạy thật đọc lại từ đó.
+RUN java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh -Dspring.flyway.enabled=false -jar app.jar > /dev/null
 COPY frontend ./frontend
 # Chạy sau proxy HTTPS của nhà cung cấp.
 ENV SERVER_ADDRESS=0.0.0.0 \
@@ -19,4 +24,4 @@ ENV SERVER_ADDRESS=0.0.0.0 \
 EXPOSE 3000
 USER 10001
 # Máy chủ đọc khóa Gemini từ tệp; trên mạng khóa đưa vào bằng biến GEMINI_API_KEY.
-CMD ["sh", "-c", "if [ -n \"$GEMINI_API_KEY\" ]; then umask 077; printf %s \"$GEMINI_API_KEY\" > /tmp/gemini.key; export GEMINI_KEY_FILE=/tmp/gemini.key; unset GEMINI_API_KEY; fi; exec java -XX:MaxRAMPercentage=75 -jar app.jar"]
+CMD ["sh", "-c", "if [ -n \"$GEMINI_API_KEY\" ]; then umask 077; printf %s \"$GEMINI_API_KEY\" > /tmp/gemini.key; export GEMINI_KEY_FILE=/tmp/gemini.key; unset GEMINI_API_KEY; fi; exec java -XX:SharedArchiveFile=app.jsa -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -XX:MaxRAMPercentage=50 -jar app.jar"]
