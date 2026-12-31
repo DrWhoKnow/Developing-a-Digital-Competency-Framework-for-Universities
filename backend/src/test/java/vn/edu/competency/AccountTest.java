@@ -14,13 +14,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -39,8 +39,8 @@ class AccountTest {
         return mvc.perform(post("/api/login").with(csrf()).param("username", name).param("password", password));
     }
 
-    private MockHttpSession session(String name, String password) throws Exception {
-        return (MockHttpSession) login(name, password).andExpect(status().isNoContent()).andReturn().getRequest().getSession(false);
+    private Cookie session(String name, String password) throws Exception {
+        return login(name, password).andExpect(status().isNoContent()).andReturn().getResponse().getCookie("SESSION");
     }
 
     private ResultActions asAdmin(MockHttpServletRequestBuilder request, String body) throws Exception {
@@ -55,8 +55,8 @@ class AccountTest {
         return users.find(name).orElseThrow().id();
     }
 
-    private ResultActions changeOwn(MockHttpSession session, String current, String next) throws Exception {
-        return mvc.perform(put("/api/me/password").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+    private ResultActions changeOwn(Cookie session, String current, String next) throws Exception {
+        return mvc.perform(put("/api/me/password").cookie(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"current":"%s","password":"%s"}""".formatted(current, next)));
     }
@@ -71,8 +71,8 @@ class AccountTest {
         changeOwn(here, "mat-khau-tam-1", "ngan").andExpect(status().is(422));
         changeOwn(here, "mat-khau-tam-1", "mat-khau-moi-2").andExpect(status().isNoContent());
 
-        mvc.perform(get("/api/me").session(here)).andExpect(status().isOk());
-        mvc.perform(get("/api/me").session(elsewhere)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/me").cookie(here)).andExpect(status().isOk());
+        mvc.perform(get("/api/me").cookie(elsewhere)).andExpect(status().isUnauthorized());
         login("tk.moi", "mat-khau-tam-1").andExpect(status().isUnauthorized());
         login("tk.moi", "mat-khau-moi-2").andExpect(status().isNoContent());
     }
@@ -83,7 +83,7 @@ class AccountTest {
         var open = session("tk.khoa", "mat-khau-tam-1");
 
         asAdmin(put("/api/admin/users/" + id + "/active"), "{\"active\":false}").andExpect(status().isNoContent());
-        mvc.perform(get("/api/overview").session(open)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/overview").cookie(open)).andExpect(status().isUnauthorized());
         login("tk.khoa", "mat-khau-tam-1").andExpect(status().isUnauthorized());
 
         asAdmin(put("/api/admin/users/" + id + "/active"), "{\"active\":true}").andExpect(status().isNoContent());
@@ -95,7 +95,7 @@ class AccountTest {
         long id = create("tk.quen");
         var open = session("tk.quen", "mat-khau-tam-1");
         asAdmin(put("/api/admin/users/" + id + "/password"), "{\"password\":\"dat-lai-mat-khau\"}").andExpect(status().isNoContent());
-        mvc.perform(get("/api/me").session(open)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/me").cookie(open)).andExpect(status().isUnauthorized());
         login("tk.quen", "dat-lai-mat-khau").andExpect(status().isNoContent());
 
         long admin = users.find("admin").orElseThrow().id();

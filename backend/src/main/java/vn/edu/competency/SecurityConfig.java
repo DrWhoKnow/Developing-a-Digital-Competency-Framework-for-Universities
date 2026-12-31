@@ -9,7 +9,10 @@ import java.io.IOException;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.session.web.http.CookieSerializer;
+import org.springframework.session.web.http.DefaultCookieSerializer;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -76,6 +79,19 @@ class SecurityConfig {
 
     private static void remember(Users users, String username, HttpServletRequest request) {
         users.find(username).ifPresent(u -> request.getSession().setAttribute(SessionGuard.VERSION, u.sessionVersion()));
+    }
+
+    // Khai rõ để cookie phiên luôn có HttpOnly và SameSite, không tùy môi trường chạy.
+    // lax: Google chuyển trình duyệt về từ trang khác, cookie strict sẽ không được gửi kèm.
+    @Bean
+    CookieSerializer sessionCookie(@Value("${server.servlet.session.cookie.secure:false}") boolean secure) {
+        var cookie = new DefaultCookieSerializer();
+        cookie.setUseHttpOnlyCookie(true);
+        cookie.setSameSite("Lax");
+        if (secure) {
+            cookie.setUseSecureCookie(true); // còn lại: theo việc yêu cầu có đến qua HTTPS không
+        }
+        return cookie;
     }
 
     @Bean

@@ -1,20 +1,26 @@
 server:
   address: 127.0.0.1
   port: ${PORT:8080}
+  compression:
+    enabled: true
   servlet:
     session:
       timeout: 30m
-      cookie:
-        http-only: true
-        # lax: Google chuyển trình duyệt về từ trang khác, cookie strict sẽ không được gửi kèm.
-        same-site: lax
 spring:
+  # Phiên đăng nhập nằm trong database (bảng do Flyway tạo) nên deploy hay khởi động lại không đăng xuất ai.
+  session:
+    jdbc:
+      initialize-schema: never
   datasource:
     url: ${DB_URL:jdbc:postgresql://127.0.0.1:5433/competency}
     username: ${DB_USER:competency}
     password: ${DB_PASSWORD:dev-only-db}
   web:
     resources:
+      # Trình duyệt giữ tệp giao diện, mỗi lần mở chỉ hỏi lại "đổi chưa" (304). Bản mới có tác dụng ngay.
+      cache:
+        cachecontrol:
+          no-cache: true
       # Chạy từ thư mục backend/, giao diện nằm cạnh đó.
       static-locations: file:${FRONTEND_DIR:../frontend/}
 app:

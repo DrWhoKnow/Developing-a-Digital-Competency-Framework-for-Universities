@@ -59,7 +59,21 @@ mvn test
 
 Lịch sử hỏi đáp được giữ 180 ngày rồi tự xóa (biến `CHAT_KEEP_DAYS`, 0 là giữ mãi).
 
-Kiểm cách xếp mức ở giao diện (chạy ở thư mục gốc): `node --test tests/`.
+## Giao diện, CSS và test trên GitHub
+
+CSS dựng sẵn vào `frontend/app.css` (nguồn là `frontend/styles.css`). Sửa giao diện, kể cả chỉ thêm class
+trong tệp `.js`, thì chạy ở thư mục gốc (cần Node) rồi commit cả `app.css`:
+
+```powershell
+npm ci
+npm run css
+```
+
+`npm test` kiểm cách xếp mức ở giao diện. GitHub Actions chạy cả test Java, test này và kiểm `app.css`
+có khớp nguồn ở mỗi lần đẩy lên; lỗi không chặn việc deploy.
+
+Phiên đăng nhập lưu trong database (30 phút không dùng thì hết). Nâng phiên bản lớn của Spring Security
+thì nên xóa bảng `spring_session` bằng một migration, vì phiên cũ có thể không đọc lại được.
 
 ## Chạy không có dữ liệu mẫu
 
