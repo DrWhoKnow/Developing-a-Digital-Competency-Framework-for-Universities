@@ -3,7 +3,7 @@
 let FRAMEWORK = { version: "", publishedOn: "" };
 let VERSIONS = [], DRAFT = null, dirty = false, fwBusy = false;
 let fwView = "current"; // "current", "draft", hoặc khung cũ đã tải về
-const levelRange = ([from, to]) => `${from}–${to === 100 ? 100 : to - 1}`;
+const levelRange = ([from, , , top]) => (from === top ? `${from}` : `${from}–${top}`);
 const fullDate = (iso) => iso.split("-").reverse().join("/");
 const reviewBadge = () => badge(TODO_ST.wait, "Cần xem lại");
 
@@ -17,7 +17,7 @@ function frameworkPage() {
 // score có giá trị: kèm điểm của một người.
 function frameworkView({ version, publishedOn, areas, levels, score }, scoreLabel = "Điểm của bạn", levelLabel = "mức của bạn") {
   if (!areas.length) return `<section class="${CARD} p-6 text-center text-sm text-muted">Nhóm này chưa có khung năng lực</section>`;
-  const mine = score !== undefined, current = mine ? levels.find(([f, t]) => score >= f && (score < t || t === 100)) : null;
+  const mine = score !== undefined, current = mine ? levels.findLast(([from]) => score >= from) : null;
   const total = sum(areas.map((a) => a.max)), count = sum(areas.map((a) => a.items.length));
   const points = (got, max) => (mine ? `${got}/${max}` : `${max} điểm`);
   const unratedHere = (area, name) => mine && role === "user" && UNRATED.has(gradeKey(area, name));

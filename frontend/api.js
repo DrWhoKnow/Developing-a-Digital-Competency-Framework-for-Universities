@@ -1,5 +1,5 @@
 // ===== ĐĂNG NHẬP VÀ DỮ LIỆU TỪ MÁY CHỦ =====
-// Màn Tổng quan dùng dữ liệu thật. Văn bản, Duyệt đề xuất, Cài đặt và chatbot còn là dữ liệu mẫu (giai đoạn sau).
+// Mọi màn lấy dữ liệu từ máy chủ.
 let me = null;
 
 const csrfToken = () => decodeURIComponent(document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? "");
@@ -22,7 +22,7 @@ const toAreas = (areas) => areas.map((a) => {
   const items = a.criteria.map((c) => [c.name, c.points, c.maxPoints, c.needsReview]);
   return { id: a.code, name: a.name, icon: a.icon, group: a.group, items, got: sum(items.map((i) => i[1])), max: sum(items.map((i) => i[2])) };
 });
-const toLevels = (levels) => levels.map((l, i) => [l.minPoints, levels[i + 1]?.minPoints ?? 100, l.name]);
+const toLevels = (levels) => levels.map((l, i) => { const next = levels[i + 1]?.minPoints; return [l.minPoints, next ?? 100, l.name, next === undefined ? 100 : next - 1]; });
 function useFramework({ version, publishedOn, areas, levels }) {
   FRAMEWORK = { version, publishedOn };
   fill(AREAS, toAreas(areas));

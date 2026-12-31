@@ -18,6 +18,9 @@ spring:
       # Chạy từ thư mục backend/, giao diện nằm cạnh đó.
       static-locations: file:${FRONTEND_DIR:../frontend/}
 app:
+  chat:
+    # Số ngày giữ lịch sử hỏi đáp; 0 là giữ mãi.
+    keep-days: ${CHAT_KEEP_DAYS:180}
   # Chatbot tra cứu. Để trống key-file thì khung chat trả lời theo luật có sẵn.
   gemini:
     key-file: ${GEMINI_KEY_FILE:}

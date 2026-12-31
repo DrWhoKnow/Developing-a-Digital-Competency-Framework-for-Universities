@@ -1,7 +1,8 @@
 // ===== TRẠNG THÁI =====
 let areaSel = "at";
 const areaOf = (id) => AREAS.find((a) => a.id === id);
-const levelOf = (score) => LEVELS.find(([f, t]) => score >= f && (score < t || t === 100));
+// Mức là mốc cao nhất đã đạt tới.
+const levelOf = (score) => LEVELS.findLast(([from]) => score >= from);
 const nextLevel = () => LEVELS.find(([f]) => f > SCORE);
 
 // ===== NGUYÊN TỐ =====
@@ -21,9 +22,9 @@ const bar = (got, max) => `<div class="h-2 overflow-hidden rounded-full bg-secon
 function ladder() {
   return `<div class="relative pt-9"><div class="absolute top-0 -translate-x-1/2 rounded-lg bg-primary px-2 py-1 text-xs font-medium whitespace-nowrap text-primary-foreground" style="left:clamp(2rem,${SCORE}%,calc(100% - 2rem))">${SCORE} điểm</div>
     <div class="absolute top-6 h-7 w-0.5 -translate-x-1/2 bg-primary" style="left:${SCORE}%"></div>
-    <div class="flex h-4 gap-1">${LEVELS.map(([f, t]) => { const fill = Math.max(0, Math.min(1, (SCORE - f) / (t - f))) * 100; return `<div class="overflow-hidden rounded-sm bg-secondary first:rounded-l-full last:rounded-r-full" style="flex:${t - f} 1 0"><div class="h-full bg-primary/60" style="width:${fill}%"></div></div>`; }).join("")}</div>
-    <div class="mt-3 hidden gap-1 sm:flex">${LEVELS.map(([f, t, n]) => { const on = levelOf(SCORE)[0] === f; return `<div class="min-w-0" style="flex:${t - f} 1 0"><p class="text-xs tabular-nums text-muted">${f}</p><p title="${esc(n)}" class="text-sm truncate ${on ? "font-semibold text-foreground" : "text-muted"}">${esc(n)}</p></div>`; }).join("")}</div>
-    <ul class="mt-4 flex flex-col gap-2 sm:hidden">${LEVELS.map(([f, t, n]) => { const on = levelOf(SCORE)[0] === f; return `<li class="flex justify-between text-sm ${on ? "font-semibold text-foreground" : "text-muted"}"><span>${esc(n)}</span><span class="tabular-nums">${f}–${t === 100 ? 100 : t - 1}</span></li>`; }).join("")}</ul></div>`;
+    <div class="flex h-4 gap-1">${LEVELS.map(([f, t]) => { const fill = (t > f ? Math.max(0, Math.min(1, (SCORE - f) / (t - f))) : +(SCORE >= f)) * 100; return `<div class="overflow-hidden rounded-sm bg-secondary first:rounded-l-full last:rounded-r-full" style="flex:${Math.max(t - f, 4)} 1 0"><div class="h-full bg-primary/60" style="width:${fill}%"></div></div>`; }).join("")}</div>
+    <div class="mt-3 hidden gap-1 sm:flex">${LEVELS.map(([f, t, n]) => { const on = levelOf(SCORE)[0] === f; return `<div class="min-w-0" style="flex:${Math.max(t - f, 4)} 1 0"><p class="text-xs tabular-nums text-muted">${f}</p><p title="${esc(n)}" class="text-sm truncate ${on ? "font-semibold text-foreground" : "text-muted"}">${esc(n)}</p></div>`; }).join("")}</div>
+    <ul class="mt-4 flex flex-col gap-2 sm:hidden">${LEVELS.map((level) => { const [f, , n] = level, on = levelOf(SCORE)[0] === f; return `<li class="flex justify-between text-sm ${on ? "font-semibold text-foreground" : "text-muted"}"><span>${esc(n)}</span><span class="tabular-nums">${levelRange(level)}</span></li>`; }).join("")}</ul></div>`;
 }
 const todoRow = (x) => `<li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center"><div class="min-w-0 flex-1"><p class="text-sm font-medium text-foreground">${esc(x.t)}</p><p class="mt-1 text-sm text-muted">${esc(x.d)}</p>${x.note ? `<p class="mt-1 text-sm text-(--error-strong)">Bị trả lại: ${esc(x.note)}</p>` : ""}${x.s === "wait" && x.url ? `<p class="mt-1 text-sm">${evidenceLink(x.url)}</p>` : ""}</div>
   <div class="flex flex-wrap items-center gap-3 sm:shrink-0 sm:flex-nowrap">${badge(TODO_ST[x.s], x.st)}<span class="w-16 text-right text-sm font-medium whitespace-nowrap tabular-nums text-foreground">+${x.p} điểm</span><span class="ml-auto flex justify-end sm:w-40">${x.s === "wait" ? btn("ghost", "Đổi link", "", `data-evidence="${x.id}"`) : btn("outline", "Nộp minh chứng", "", `data-evidence="${x.id}"`)}</span></div></li>`;

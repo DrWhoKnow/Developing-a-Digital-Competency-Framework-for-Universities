@@ -2,7 +2,6 @@
 // Đề xuất lưu ở máy chủ. Đề xuất đã duyệt được đưa vào bản nháp khung; ban hành ở mục Khung năng lực.
 let TARGETS = []; // tiêu chí đang áp dụng của mọi nhóm: { group, key, areaCode, name, maxPoints }
 let PAREAS = [], TOTALS = []; // lĩnh vực của mọi nhóm; tổng điểm từng nhóm nếu áp dụng
-let current = 0;
 let propFilter = 0; // 0: mọi nhóm
 const PKIND = { ADD: "add", EDIT: "edit", DELETE: "del" };
 const pending = () => PROPS.filter((p) => p.status === "WAITING").length;
@@ -19,7 +18,6 @@ async function loadProposals() {
   PAREAS = areas.map((a) => ({ of: a.group, code: a.code, name: a.name, icon: a.icon, group: a.color })); // group: nhóm màu, như areaIcon cần
   TOTALS = totals;
   if (!GROUPS.some((g) => g.id === propFilter)) propFilter = 0;
-  if (!shownProps().some((p) => p.id === current)) current = (shownProps().find((p) => p.status === "WAITING") || shownProps()[0])?.id ?? 0;
 }
 
 function summary() {
@@ -38,15 +36,6 @@ function summary() {
     <p class="mt-1 text-sm text-muted">${left ? `Còn ${left} đề xuất chờ duyệt` : "Không có đề xuất nào chờ duyệt"} · ${approved} đã duyệt. Tổng điểm nếu áp dụng; lệch 100 thì cân trong bản nháp.</p>
     <ul class="mt-3 grid grid-cols-1 gap-2 @lg:grid-cols-3">${TOTALS.filter((t) => !propFilter || t.group === propFilter).map(total).join("")}</ul></section>`;
 }
-
-// Văn bản mẫu: đoạn trích được tô nếu còn đề xuất dẫn đúng điều khoản đó.
-const docPane = () => `<section class="${CARD} hidden p-6 lg:block">
-  <header class="mb-5 flex items-center justify-between gap-3"><h2 class="text-base font-semibold text-foreground">Văn bản mẫu</h2><span class="text-sm whitespace-nowrap text-muted">Số 00/QĐ-MẪU</span></header>
-  <div class="flex max-w-[65ch] flex-col gap-6 text-sm leading-7 text-foreground">${DOC.map(([heading, lines]) => `<div><h3 class="mb-1 font-semibold">${heading}</h3>${lines.map(([lead, ref, text]) => {
-    const p = ref && shownProps().find((x) => x.ref === ref);
-    if (!p) return `<p class="mt-2">${lead}${text || ""}</p>`;
-    return `<p class="mt-2">${lead}<mark data-pick="${p.id}" class="cursor-pointer rounded px-1 py-0.5 text-foreground ${current === p.id ? "bg-(--mark-on) outline outline-primary" : "bg-(--mark)"}">${text}</mark></p>`;
-  }).join("")}</div>`).join("")}</div></section>`;
 
 // Vì sao đề xuất không còn áp được cho một nhóm (khung đã đổi sau khi đề xuất được tạo).
 const broken = (p, group) => (p.kind !== "ADD" && !criterionOf(p.key, group) ? "không còn tiêu chí này"
@@ -68,17 +57,16 @@ function card(p) {
   const tools = locked ? "" : `<span class="ml-auto flex gap-1">${btn("outline", "Chỉnh", "pencil", `data-prop-edit="${p.id}"`)}<button type="button" data-prop-del="${p.id}" aria-label="Xóa đề xuất" title="Xóa đề xuất" class="grid size-10 cursor-pointer place-items-center rounded-xl text-muted hover:bg-item-hover hover:text-foreground">${ic("trash-2")}</button></span>`;
   const chips = p.targets.map((t) => `<li class="rounded-lg bg-background px-2 py-1 text-xs wrap-anywhere text-foreground">${esc(groupName(t.group))}${t.draft ? `<span class="text-muted"> · bản nháp ${esc(t.draft)}</span>` : ""}</li>`).join("");
   const warns = [p.note, ...p.targets.filter((t) => !t.draft && broken(p, t.group)).map((t) => `Nhóm ${groupName(t.group)} ${broken(p, t.group)}`)].filter(Boolean);
-  return `<article data-pick="${p.id}" ${current === p.id ? 'aria-current="true"' : ""} class="flex cursor-pointer flex-col gap-3 rounded-2xl bg-surface p-4 shadow-card ${current === p.id ? "ring-2 ring-primary" : "ring-1 ring-black/3"}">
+  return `<article class="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-black/3">
     <div class="flex flex-wrap items-center gap-2">${kind({ k: PKIND[p.kind] })}${area ? `${areaIcon(area, "size-6 rounded-md", "size-3.5")}<span class="min-w-0 text-sm text-muted">${esc(area.name)}</span>` : ""}<span class="ml-auto text-sm font-medium whitespace-nowrap tabular-nums text-foreground">${points} điểm</span></div>
     <div><h3 class="text-base font-medium wrap-anywhere text-foreground">${esc(p.name ?? old?.name ?? "Tiêu chí không còn trong khung")}</h3>${was.map((w) => `<p class="text-sm text-muted">${w}</p>`).join("")}</div>
     <div class="flex flex-wrap items-center gap-2"><span class="text-sm text-muted">Áp dụng cho</span><ul class="flex min-w-0 flex-wrap gap-1">${chips}</ul></div>
     <p class="text-sm text-muted">${p.source === "AI" ? "Máy đề xuất" : "Quản trị nhập"}${p.ref ? ` · Căn cứ: ${esc(p.ref)}` : ""}</p>
-    ${p.quote ? `<p class="border-l-2 border-border-strong pl-3 text-sm text-muted lg:hidden">${esc(p.quote)}</p>` : ""}
+    ${p.quote ? `<p class="border-l-2 border-border-strong pl-3 text-sm text-muted">${esc(p.quote)}</p>` : ""}
     ${warns.map((w) => `<p class="flex items-start gap-2 text-sm text-(--warning)">${ic("triangle-alert", "mt-0.5 size-4")}<span>${esc(w)}</span></p>`).join("")}
     <div class="flex flex-wrap items-center gap-2">${actions}${tools}</div></article>`;
 }
-const reviewPage = () => summary() + `<div class="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_420px]">${docPane()}
-  <section class="flex min-w-0 flex-col gap-3">${shownProps().map(card).join("") || `<p class="${CARD} p-6 text-center text-sm text-muted">Chưa có đề xuất nào. Bấm “Thêm đề xuất” để tự nhập.</p>`}</section></div>`;
+const reviewPage = () => summary() + `<section class="flex min-w-0 flex-col gap-3">${shownProps().map(card).join("") || `<p class="${CARD} p-6 text-center text-sm text-muted">Chưa có đề xuất nào. Bấm “Thêm đề xuất” để tự nhập.</p>`}</section>`;
 
 // ===== FORM THÊM, CHỈNH =====
 const BOX = "mt-1 h-10 w-full rounded-xl border border-border-strong bg-surface px-3 text-sm text-foreground";
@@ -169,12 +157,10 @@ document.addEventListener("click", (event) => {
     const p = PROPS.find((x) => x.id === +el.dataset.propDel);
     return askDialog("Xóa đề xuất này?", `<p class="mt-2 text-sm text-muted">“${esc(p.name ?? TARGETS.find((t) => t.key === p.key)?.name ?? "")}” sẽ bị xóa hẳn, không lấy lại được. Khung đang áp dụng không đổi.</p>`, "Xóa đề xuất", () => quickCall(`/api/admin/proposals/${p.id}`, null, "DELETE"));
   }
-  if ((el = hit("pick")) && current !== +el.dataset.pick) { current = +el.dataset.pick; render(); }
 });
 document.addEventListener("change", ({ target: input }) => {
   if (input.id === "prop-filter") {
     propFilter = +input.value;
-    if (!shownProps().some((p) => p.id === current)) current = shownProps()[0]?.id ?? 0;
     return render();
   }
   const form = input.closest("#prop-form");

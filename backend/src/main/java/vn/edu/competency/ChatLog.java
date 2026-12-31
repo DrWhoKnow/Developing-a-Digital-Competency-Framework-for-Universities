@@ -48,7 +48,7 @@ class ChatLog {
 
     List<Unanswered> unanswered() {
         return db.sql("""
-                SELECT question, answer, coalesce(NOT helpful, false) AS unhelpful, created_at::date AS day
+                SELECT question, answer, coalesce(NOT helpful, false) AS unhelpful, (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS day
                 FROM chat_turn WHERE NOT answered OR helpful = false ORDER BY id DESC LIMIT 100""")
                 .query(Unanswered.class).list();
     }

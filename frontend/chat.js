@@ -28,7 +28,7 @@ function answer(question) {
     return { text: "Tôi không thêm, sửa hay xóa được khung năng lực và điểm. Việc này do quản trị viên duyệt. Tôi có thể giải thích tiêu chí hoặc chỉ ra chỗ bạn còn thiếu điểm.", next: STARTERS.slice(0, 2) };
   }
   if (/(chia the nao|cac moc|moc diem|thang diem|muc nao|xep loai)/.test(q)) {
-    return { text: LEVELS.map(([f, t, n]) => `${n}: ${f}–${t === 100 ? 100 : t - 1} điểm`).join("\n") + `\n\nBạn đang có ${SCORE} điểm, thuộc mức ${levelOf(SCORE)[2]}.`, target: { block: "ladder", label: "thang điểm" }, next: [STARTERS[0]] };
+    return { text: LEVELS.map((level) => `${level[2]}: ${levelRange(level)} điểm`).join("\n") + `\n\nBạn đang có ${SCORE} điểm, thuộc mức ${levelOf(SCORE)[2]}.`, target: { block: "ladder", label: "thang điểm" }, next: [STARTERS[0]] };
   }
   // Theo tên lĩnh vực hiện có, thêm vài từ khóa cho các lĩnh vực của khung mẫu.
   const a = AREAS.find((x) => q.includes(plain(x.name)) || (AREA_WORDS[x.id] || []).some((w) => q.includes(w)));

@@ -57,6 +57,10 @@ Cần Docker đang chạy (test tự dựng database riêng):
 mvn test
 ```
 
+Lịch sử hỏi đáp được giữ 180 ngày rồi tự xóa (biến `CHAT_KEEP_DAYS`, 0 là giữ mãi).
+
+Kiểm cách xếp mức ở giao diện (chạy ở thư mục gốc): `node --test tests/`.
+
 ## Chạy không có dữ liệu mẫu
 
 Đặt `DB_PASSWORD` và `APP_ADMIN_PASSWORD`, không bật profile `dev`. Lần chạy đầu tạo tài khoản

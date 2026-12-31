@@ -1,7 +1,6 @@
 // ===== KHUNG APP, ĐIỀU HƯỚNG, SỰ KIỆN =====
 // Vai trò trong bản mẫu chỉ để xem giao diện. Bản thật lấy vai trò từ đăng nhập và kiểm ở máy chủ.
 const HASH = { admin: "#tong-quan", user: "#tong-quan" };
-// Màn Văn bản (docsPage ở admin.js) tạm ẩn vì chưa làm phần AI đọc văn bản.
 const ADMIN_PAGES = { "#tong-quan": ["Tổng quan", () => dashboardPage()], "#khung-nang-luc": ["Khung năng lực", () => frameworkPage()], "#duyet-de-xuat": ["Duyệt đề xuất", () => reviewPage()], "#danh-gia": ["Đánh giá", () => gradingPage()], "#noi-dung": ["Nội dung chatbot", () => knowledgePage()], "#tai-khoan": ["Tài khoản", () => accountsPage()], "#cai-dat": ["Cài đặt", () => settingsPage()] };
 const USER_PAGES = { "#tong-quan": ["Tổng quan", () => homePage()], "#khung-nang-luc": ["Khung năng lực", () => frameworkPage()], "#danh-gia": ["Đánh giá của tôi", () => gradingPage()] };
 const pages = () => (role === "admin" ? ADMIN_PAGES : USER_PAGES);
@@ -11,7 +10,6 @@ const stored = (key) => { try { return localStorage.getItem(key); } catch { retu
 const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* trình duyệt chặn lưu */ } };
 let role = "user"; // api.js đặt theo tài khoản đăng nhập; quyền thật do máy chủ kiểm
 let homeView = stored("homeView") === "area" ? "area" : "todo";
-const bot = "Gemini"; // tên hiện ở màn Văn bản đang ẩn
 
 const NAV = {
   admin: [["layout-dashboard", "Tổng quan", "#tong-quan"], ["list-tree", "Khung năng lực", "#khung-nang-luc"], ["list-checks", "Duyệt đề xuất", "#duyet-de-xuat"], ["clipboard-check", "Đánh giá", "#danh-gia"], ["book-open", "Nội dung chatbot", "#noi-dung"], ["users", "Tài khoản", "#tai-khoan"], ["settings", "Cài đặt", "#cai-dat"]],
@@ -81,7 +79,6 @@ document.addEventListener("click", (event) => {
   let el;
   if (hit("open-menu")) return void (document.body.dataset.menu = "");
   if (hit("close-menu")) return void delete document.body.dataset.menu;
-  if ((el = hit("retry"))) { const doc = DOCS.find((d) => d.id === +el.dataset.retry); doc.retry = true; readDoc(doc); return render(); }
   if (hit("open-chat")) { document.body.dataset.chat = ""; return document.getElementById("question").focus(); }
   if (hit("close-chat")) return void delete document.body.dataset.chat;
   if (hit("new-chat")) return newChat();
