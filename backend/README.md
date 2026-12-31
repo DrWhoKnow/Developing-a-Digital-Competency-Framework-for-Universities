@@ -94,3 +94,16 @@ Mỗi nhóm có khung, bản nháp và phiên bản riêng. Các API `overview`,
 - `PUT /api/admin/staff/{id}/group?group=<mã>`: chuyển nhóm. Điểm và việc đang mở ở tiêu chí chung (cùng gốc hoặc trùng tên) được mang theo.
 
 Đề xuất không theo `?group=`: mỗi đề xuất mang danh sách nhóm áp dụng (`groups`) và chỉ tiêu chí bằng `key`. `POST /api/admin/proposals/apply?group=<mã>` đưa vào bản nháp một nhóm, bỏ `group` thì mọi nhóm; một đề xuất không áp được thì không nhóm nào đổi.
+
+## Đưa lên mạng
+
+`Dockerfile` ở gốc repo đóng gói máy chủ cùng giao diện, nghe cổng `PORT` (mặc định 3000). Cần một PostgreSQL và các biến:
+
+| Biến | Giá trị |
+| --- | --- |
+| `DB_URL` | `jdbc:postgresql://<host>:<port>/<database>` |
+| `DB_USER`, `DB_PASSWORD` | tài khoản database |
+| `APP_ADMIN_USERNAME`, `APP_ADMIN_PASSWORD` | quản trị viên đầu tiên, chỉ tạo khi database trống |
+| `GEMINI_API_KEY` | tùy chọn; không có thì chatbot trả lời theo luật có sẵn |
+
+Không đặt profile `dev` trên mạng: profile này tạo tài khoản mẫu có mật khẩu nằm trong repo.
