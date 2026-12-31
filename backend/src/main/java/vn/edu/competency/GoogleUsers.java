@@ -24,7 +24,7 @@ class GoogleUsers implements OAuth2UserService<OidcUserRequest, OidcUser> {
         if (email == null || !Boolean.TRUE.equals(verified)) {
             throw new OAuth2AuthenticationException("email_not_verified");
         }
-        return users.findByEmail(email).orElseThrow(() -> new OAuth2AuthenticationException("account_not_allowed"));
+        return users.findByEmail(email).filter(Users.Account::active).orElseThrow(() -> new OAuth2AuthenticationException("account_not_allowed"));
     }
 
     @Override

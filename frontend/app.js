@@ -2,7 +2,7 @@
 // Vai trò trong bản mẫu chỉ để xem giao diện. Bản thật lấy vai trò từ đăng nhập và kiểm ở máy chủ.
 const HASH = { admin: "#tong-quan", user: "#tong-quan" };
 // Màn Văn bản (docsPage ở admin.js) tạm ẩn vì chưa làm phần AI đọc văn bản.
-const ADMIN_PAGES = { "#tong-quan": ["Tổng quan", () => dashboardPage()], "#khung-nang-luc": ["Khung năng lực", () => frameworkPage()], "#duyet-de-xuat": ["Duyệt đề xuất", () => reviewPage()], "#noi-dung": ["Nội dung chatbot", () => knowledgePage()], "#cai-dat": ["Cài đặt", () => settingsPage()] };
+const ADMIN_PAGES = { "#tong-quan": ["Tổng quan", () => dashboardPage()], "#khung-nang-luc": ["Khung năng lực", () => frameworkPage()], "#duyet-de-xuat": ["Duyệt đề xuất", () => reviewPage()], "#noi-dung": ["Nội dung chatbot", () => knowledgePage()], "#tai-khoan": ["Tài khoản", () => accountsPage()], "#cai-dat": ["Cài đặt", () => settingsPage()] };
 const USER_PAGES = { "#tong-quan": ["Tổng quan", () => homePage()], "#khung-nang-luc": ["Khung năng lực", () => frameworkPage()] };
 const pages = () => (role === "admin" ? ADMIN_PAGES : USER_PAGES);
 const pageHash = () => (pages()[location.hash] ? location.hash : HASH[role]);
@@ -14,7 +14,7 @@ let homeView = stored("homeView") === "area" ? "area" : "todo";
 const bot = "Gemini"; // tên hiện ở màn Văn bản đang ẩn
 
 const NAV = {
-  admin: [["layout-dashboard", "Tổng quan", "#tong-quan"], ["list-tree", "Khung năng lực", "#khung-nang-luc"], ["list-checks", "Duyệt đề xuất", "#duyet-de-xuat"], ["clipboard-check", "Đánh giá"], ["book-open", "Nội dung chatbot", "#noi-dung"], ["settings", "Cài đặt", "#cai-dat"]],
+  admin: [["layout-dashboard", "Tổng quan", "#tong-quan"], ["list-tree", "Khung năng lực", "#khung-nang-luc"], ["list-checks", "Duyệt đề xuất", "#duyet-de-xuat"], ["clipboard-check", "Đánh giá"], ["book-open", "Nội dung chatbot", "#noi-dung"], ["users", "Tài khoản", "#tai-khoan"], ["settings", "Cài đặt", "#cai-dat"]],
   user: [["layout-dashboard", "Tổng quan", "#tong-quan"], ["list-tree", "Khung năng lực", "#khung-nang-luc"], ["clipboard-check", "Đánh giá của tôi"], ["settings", "Cài đặt"]],
 };
 const navHtml = () => `<div class="flex h-14 items-center gap-2 px-4 text-sm font-semibold"><span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">${ic("gauge")}</span>Khung năng lực số</div>
@@ -26,7 +26,7 @@ const SUMMARY = "cursor-pointer list-none [&::-webkit-details-marker]:hidden fle
 const accountMenu = () => {
   const name = esc(me.fullName), initials = esc(me.fullName.split(/\s+/).slice(-2).map((w) => w[0]).join("").toUpperCase());
   return `<details data-menu-box class="relative"><summary aria-label="Tài khoản: ${name}" class="${SUMMARY} px-1 hover:bg-item-hover"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-medium">${initials}</span><span class="hidden whitespace-nowrap md:inline">${name}</span>${ic("chevron-down", "hidden size-4 md:block")}</summary>
-    <div class="${MENU}"><p class="px-3 pt-2 pb-1 text-xs wrap-anywhere text-muted">${esc(me.username)}</p>${menuItem("data-logout", "Đăng xuất")}</div></details>`;
+    <div class="${MENU}"><p class="px-3 pt-2 pb-1 text-xs wrap-anywhere text-muted">${esc(me.username)}</p>${menuItem("data-password", "Đổi mật khẩu")}${menuItem("data-logout", "Đăng xuất")}</div></details>`;
 };
 
 // Màn có ô chọn nhóm.

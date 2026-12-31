@@ -31,7 +31,7 @@ function useFramework({ version, publishedOn, areas, levels }) {
 async function loadAdmin() {
   GROUPS = await getJson("/api/groups");
   if (!GROUPS.some((g) => g.id === groupId)) groupId = 1;
-  const [framework] = await Promise.all([getJson(inGroup("/api/framework")), loadVersions(), loadDashboard(), loadProposals(), loadKnowledge(), loadSettings()]);
+  const [framework] = await Promise.all([getJson(inGroup("/api/framework")), loadVersions(), loadDashboard(), loadProposals(), loadKnowledge(), loadSettings(), loadAccounts()]);
   useFramework(framework);
 }
 
@@ -96,7 +96,8 @@ document.addEventListener("submit", async (event) => {
     await fetch("/api/me"); // lấy cookie CSRF trước khi gửi
     const response = await send("/api/login", new URLSearchParams(new FormData(form)));
     if (response.ok) return await start();
-    message.textContent = response.status === 401 ? "Sai tên đăng nhập hoặc mật khẩu" : "Không đăng nhập được, tải lại trang rồi thử lại";
+    message.textContent = response.status === 401 ? "Sai tên đăng nhập hoặc mật khẩu, hoặc tài khoản đã bị khóa"
+      : response.status === 429 ? "Sai quá nhiều lần. Thử lại sau 15 phút." : "Không đăng nhập được, tải lại trang rồi thử lại";
   } catch {
     message.textContent = "Không kết nối được máy chủ";
   }

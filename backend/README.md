@@ -60,8 +60,7 @@ mvn test
 ## Chạy không có dữ liệu mẫu
 
 Đặt `DB_PASSWORD` và `APP_ADMIN_PASSWORD`, không bật profile `dev`. Lần chạy đầu tạo tài khoản
-quản trị. Chưa đủ để đưa lên máy chủ thật: còn thiếu HTTPS (kèm cookie `Secure`) và giới hạn số lần
-đăng nhập sai.
+quản trị. Đưa lên máy chủ thật thì xem mục Đưa lên mạng.
 
 ## API
 
@@ -83,7 +82,11 @@ quản trị. Chưa đủ để đưa lên máy chủ thật: còn thiếu HTTPS
 | `GET /api/admin/versions`, `/versions/{id}` | ADMIN | các phiên bản khung |
 | `POST`, `PUT`, `DELETE /api/admin/draft`; `GET /draft/review`; `POST /draft/publish` | ADMIN | sửa và ban hành khung |
 | `GET`, `POST`, `PUT`, `DELETE /api/admin/proposals`; `POST /{id}/status`, `/apply` | ADMIN | đề xuất sửa khung, đưa vào bản nháp |
-| `POST /api/admin/users` | quản trị | tạo tài khoản |
+| `GET /api/admin/users`, `POST /api/admin/users` | quản trị | danh sách, tạo tài khoản |
+| `PUT /api/admin/users/{id}/password`, `.../active` | quản trị | đặt lại mật khẩu; khóa, mở khóa |
+| `PUT /api/me/password` | đã đăng nhập | tự đổi mật khẩu |
+
+Đăng nhập sai 5 lần thì tên đăng nhập đó bị chặn 15 phút (đếm trong bộ nhớ, khởi động lại là xóa). Khóa tài khoản hoặc đổi mật khẩu thì các phiên đang mở hết hiệu lực. Mật khẩu đặt trên màn hình cần ít nhất 10 ký tự.
 
 ## Nhóm đối tượng
 
