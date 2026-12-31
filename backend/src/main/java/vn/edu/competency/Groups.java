@@ -113,10 +113,11 @@ class Groups {
         }
         // earned chỉ có khi điểm đang bị hạ vì lần chuyển trước; khi đó cờ xem lại tính lại theo nhóm mới.
         String copy = """
-                INSERT INTO score (user_id, criterion_id, points, earned, needs_review)
+                INSERT INTO score (user_id, criterion_id, points, earned, needs_review, scored_by, scored_at)
                 SELECT %s s.user_id, n.id, least(coalesce(s.earned, s.points), n.max_points),
                        CASE WHEN coalesce(s.earned, s.points) > n.max_points THEN coalesce(s.earned, s.points) END,
-                       coalesce(s.earned, s.points) > n.max_points OR (s.earned IS NULL AND s.needs_review)
+                       coalesce(s.earned, s.points) > n.max_points OR (s.earned IS NULL AND s.needs_review),
+                       s.scored_by, s.scored_at
                 FROM criterion n JOIN area na ON na.id = n.area_id
                 JOIN criterion o ON o.skill_key = n.skill_key AND o.id <> n.id
                 JOIN area oa ON oa.id = o.area_id
@@ -126,7 +127,8 @@ class Groups {
         // Điểm theo khung nhóm đang đứng là mới nhất nên ghi đè.
         db.sql(copy.formatted("", currentOf(groupId), "AND oa.version_id = " + currentOf(old)
                         + " ON CONFLICT (user_id, criterion_id) DO UPDATE SET points = excluded.points,"
-                        + " earned = excluded.earned, needs_review = excluded.needs_review"))
+                        + " earned = excluded.earned, needs_review = excluded.needs_review,"
+                        + " scored_by = excluded.scored_by, scored_at = excluded.scored_at"))
                 .param("user", userId).update();
         // Tiêu chí nhóm cũ không có: lấy điểm gần nhất người này từng có ở nơi khác.
         db.sql(copy.formatted("DISTINCT ON (n.id)", currentOf(groupId),

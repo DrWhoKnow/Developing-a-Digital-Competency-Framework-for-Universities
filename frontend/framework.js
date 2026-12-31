@@ -20,6 +20,7 @@ function frameworkView({ version, publishedOn, areas, levels, score }, scoreLabe
   const mine = score !== undefined, current = mine ? levels.find(([f, t]) => score >= f && (score < t || t === 100)) : null;
   const total = sum(areas.map((a) => a.max)), count = sum(areas.map((a) => a.items.length));
   const points = (got, max) => (mine ? `${got}/${max}` : `${max} điểm`);
+  const unratedHere = (area, name) => mine && role === "user" && UNRATED.has(gradeKey(area, name));
   return `<section class="${CARD} p-5 sm:p-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div><h2 class="text-base font-semibold text-foreground">Phiên bản ${esc(version)}</h2><p class="mt-1 text-sm text-muted">Ban hành ${fullDate(publishedOn)} · ${areas.length} lĩnh vực, ${count} tiêu chí</p></div>
@@ -30,7 +31,7 @@ function frameworkView({ version, publishedOn, areas, levels, score }, scoreLabe
   <div class="grid grid-cols-1 gap-3 @3xl:grid-cols-2">${areas.map((a) => `<section data-block="fw-${a.id}" class="${CARD} px-5 pt-5 pb-2 sm:px-6">
     <header class="flex items-center gap-3">${areaIcon(a)}<h2 class="min-w-0 flex-1 text-base font-semibold text-foreground">${esc(a.name)}</h2><span class="text-sm font-medium whitespace-nowrap tabular-nums text-foreground">${points(a.got, a.max)}</span></header>
     ${mine ? `<div class="mt-4">${bar(a.got, a.max)}</div>` : ""}
-    <ul class="mt-2 divide-y divide-border">${a.items.map(([name, got, max, review]) => `<li class="flex items-start justify-between gap-4 py-3 text-sm"><span class="min-w-0 wrap-anywhere text-foreground">${esc(name)}</span><span class="flex items-center gap-2 whitespace-nowrap tabular-nums text-muted">${mine && review ? reviewBadge() : ""}${points(got, max)}</span></li>`).join("")}</ul></section>`).join("")}</div>`;
+    <ul class="mt-2 divide-y divide-border">${a.items.map(([name, got, max, review]) => `<li class="flex items-start justify-between gap-4 py-3 text-sm"><span class="min-w-0 wrap-anywhere text-foreground">${esc(name)}</span><span class="flex items-center gap-2 whitespace-nowrap tabular-nums text-muted">${mine && review ? reviewBadge() : ""}${unratedHere(a.id, name) ? "Chưa đánh giá" : points(got, max)}</span></li>`).join("")}</ul></section>`).join("")}</div>`;
 }
 
 // ===== QUẢN TRỊ: CHỌN PHIÊN BẢN =====

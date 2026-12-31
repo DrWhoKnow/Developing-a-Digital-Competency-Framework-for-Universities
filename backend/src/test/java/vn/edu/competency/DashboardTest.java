@@ -37,14 +37,17 @@ class DashboardTest {
     void numbersMatchEveryStaffMembersOwnOverview() {
         var d = reports.dashboard(1);
         assertEquals(number("SELECT count(*) FROM app_user WHERE role = 'STAFF'"), d.staff().size());
-        assertEquals(d.staff().size(), d.levels().stream().mapToInt(Reports.LevelCount::count).sum());
+        // Người chưa đánh giá không bị xếp vào mức nào, cũng không kéo điểm trung bình xuống.
+        long assessed = d.staff().stream().filter(s -> s.scored() > 0).count();
+        org.junit.jupiter.api.Assertions.assertTrue(assessed < d.staff().size()); // dữ liệu mẫu có người chưa đánh giá
+        assertEquals(assessed, d.levels().stream().mapToInt(Reports.LevelCount::count).sum());
         for (var s : d.staff()) {
             var own = framework.overview(s.id());
             assertEquals(own.score(), s.score(), s.username());
             assertEquals(own.tasks().stream().filter(t -> t.status().equals("WAITING")).count(), s.waiting(), s.username());
         }
         assertEquals(number("SELECT sum(points) FROM score s JOIN app_user u ON u.id = s.user_id WHERE u.role = 'STAFF'"),
-                Math.round(d.areas().stream().mapToDouble(Reports.AreaAverage::average).sum() * d.staff().size()));
+                Math.round(d.areas().stream().mapToDouble(Reports.AreaAverage::average).sum() * assessed));
         assertEquals(number("SELECT count(*) FROM task WHERE status = 'OPEN' AND due_date < (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date"),
                 d.staff().stream().mapToInt(Reports.Staff::overdue).sum());
     }

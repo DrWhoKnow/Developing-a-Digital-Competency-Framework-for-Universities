@@ -220,8 +220,9 @@ class Drafts {
         }
 
         db.sql("""
-                INSERT INTO score (user_id, criterion_id, points, earned, needs_review)
-                SELECT s.user_id, n.id, least(s.points, n.max_points), s.earned, s.needs_review OR s.points > n.max_points
+                INSERT INTO score (user_id, criterion_id, points, earned, needs_review, scored_by, scored_at)
+                SELECT s.user_id, n.id, least(s.points, n.max_points), s.earned, s.needs_review OR s.points > n.max_points,
+                       s.scored_by, s.scored_at
                 FROM criterion n JOIN area a ON a.id = n.area_id JOIN score s ON s.criterion_id = n.origin_id
                 WHERE a.version_id = ?""").param(head.id()).update();
         db.sql("""

@@ -16,7 +16,7 @@ function toTask(t) {
   const today = new Date().toLocaleDateString("sv-SE"); // yyyy-mm-dd theo giờ máy
   const late = t.status === "OPEN" && t.dueDate && t.dueDate < today;
   const [s, st] = t.status === "WAITING" ? ["wait", "Chờ xác nhận"] : late ? ["late", `Quá hạn ${dayMonth(t.dueDate)}`] : ["todo", t.dueDate ? `Hạn ${dayMonth(t.dueDate)}` : "Chưa nộp"];
-  return { t: t.criterion, a: t.area, d: t.description, p: t.points, s, st };
+  return { id: t.id, t: t.criterion, a: t.area, d: t.description, p: t.points, s, st, url: t.evidenceUrl, note: t.reviewNote };
 }
 const toAreas = (areas) => areas.map((a) => {
   const items = a.criteria.map((c) => [c.name, c.points, c.maxPoints, c.needsReview]);
@@ -31,7 +31,7 @@ function useFramework({ version, publishedOn, areas, levels }) {
 async function loadAdmin() {
   GROUPS = await getJson("/api/groups");
   if (!GROUPS.some((g) => g.id === groupId)) groupId = 1;
-  const [framework] = await Promise.all([getJson(inGroup("/api/framework")), loadVersions(), loadDashboard(), loadProposals(), loadKnowledge(), loadSettings(), loadAccounts()]);
+  const [framework] = await Promise.all([getJson(inGroup("/api/framework")), loadVersions(), loadDashboard(), loadProposals(), loadKnowledge(), loadSettings(), loadAccounts(), loadEvidence()]);
   useFramework(framework);
 }
 
@@ -45,9 +45,7 @@ async function start() {
     } else {
       const [overview, groups] = await Promise.all([getJson("/api/overview"), getJson("/api/groups")]);
       GROUPS = groups;
-      useFramework(overview);
-      SCORE = overview.score;
-      fill(TODO, overview.tasks.map(toTask));
+      useMine(overview);
       if (me.chatbot && me.chatEnabled) await loadChat();
     }
     history.replaceState(null, "", pageHash());

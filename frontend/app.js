@@ -2,8 +2,8 @@
 // Vai trò trong bản mẫu chỉ để xem giao diện. Bản thật lấy vai trò từ đăng nhập và kiểm ở máy chủ.
 const HASH = { admin: "#tong-quan", user: "#tong-quan" };
 // Màn Văn bản (docsPage ở admin.js) tạm ẩn vì chưa làm phần AI đọc văn bản.
-const ADMIN_PAGES = { "#tong-quan": ["Tổng quan", () => dashboardPage()], "#khung-nang-luc": ["Khung năng lực", () => frameworkPage()], "#duyet-de-xuat": ["Duyệt đề xuất", () => reviewPage()], "#noi-dung": ["Nội dung chatbot", () => knowledgePage()], "#tai-khoan": ["Tài khoản", () => accountsPage()], "#cai-dat": ["Cài đặt", () => settingsPage()] };
-const USER_PAGES = { "#tong-quan": ["Tổng quan", () => homePage()], "#khung-nang-luc": ["Khung năng lực", () => frameworkPage()] };
+const ADMIN_PAGES = { "#tong-quan": ["Tổng quan", () => dashboardPage()], "#khung-nang-luc": ["Khung năng lực", () => frameworkPage()], "#duyet-de-xuat": ["Duyệt đề xuất", () => reviewPage()], "#danh-gia": ["Đánh giá", () => gradingPage()], "#noi-dung": ["Nội dung chatbot", () => knowledgePage()], "#tai-khoan": ["Tài khoản", () => accountsPage()], "#cai-dat": ["Cài đặt", () => settingsPage()] };
+const USER_PAGES = { "#tong-quan": ["Tổng quan", () => homePage()], "#khung-nang-luc": ["Khung năng lực", () => frameworkPage()], "#danh-gia": ["Đánh giá của tôi", () => gradingPage()] };
 const pages = () => (role === "admin" ? ADMIN_PAGES : USER_PAGES);
 const pageHash = () => (pages()[location.hash] ? location.hash : HASH[role]);
 let focusBlock = ""; // khối cần cuộn tới sau khi chuyển màn
@@ -14,11 +14,11 @@ let homeView = stored("homeView") === "area" ? "area" : "todo";
 const bot = "Gemini"; // tên hiện ở màn Văn bản đang ẩn
 
 const NAV = {
-  admin: [["layout-dashboard", "Tổng quan", "#tong-quan"], ["list-tree", "Khung năng lực", "#khung-nang-luc"], ["list-checks", "Duyệt đề xuất", "#duyet-de-xuat"], ["clipboard-check", "Đánh giá"], ["book-open", "Nội dung chatbot", "#noi-dung"], ["users", "Tài khoản", "#tai-khoan"], ["settings", "Cài đặt", "#cai-dat"]],
-  user: [["layout-dashboard", "Tổng quan", "#tong-quan"], ["list-tree", "Khung năng lực", "#khung-nang-luc"], ["clipboard-check", "Đánh giá của tôi"], ["settings", "Cài đặt"]],
+  admin: [["layout-dashboard", "Tổng quan", "#tong-quan"], ["list-tree", "Khung năng lực", "#khung-nang-luc"], ["list-checks", "Duyệt đề xuất", "#duyet-de-xuat"], ["clipboard-check", "Đánh giá", "#danh-gia"], ["book-open", "Nội dung chatbot", "#noi-dung"], ["users", "Tài khoản", "#tai-khoan"], ["settings", "Cài đặt", "#cai-dat"]],
+  user: [["layout-dashboard", "Tổng quan", "#tong-quan"], ["list-tree", "Khung năng lực", "#khung-nang-luc"], ["clipboard-check", "Đánh giá của tôi", "#danh-gia"], ["settings", "Cài đặt"]],
 };
 const navHtml = () => `<div class="flex h-14 items-center gap-2 px-4 text-sm font-semibold"><span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">${ic("gauge")}</span>Khung năng lực số</div>
-  <nav aria-label="Menu chính" class="flex flex-col gap-1 p-2">${NAV[role].map(([icon, name, hash]) => { const on = hash === pageHash(); return `<a href="${hash || HASH[role]}" ${on ? 'aria-current="page"' : hash ? "data-close-menu" : "data-soon"} class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm ${on ? "bg-primary-light font-medium text-primary" : "text-foreground hover:bg-item-hover"}">${ic(icon)}<span class="flex-1">${name}</span>${hash === "#duyet-de-xuat" && pending() ? `<span class="text-xs tabular-nums">${pending()}</span>` : ""}</a>`; }).join("")}</nav>`;
+  <nav aria-label="Menu chính" class="flex flex-col gap-1 p-2">${NAV[role].map(([icon, name, hash]) => { const on = hash === pageHash(); return `<a href="${hash || HASH[role]}" ${on ? 'aria-current="page"' : hash ? "data-close-menu" : "data-soon"} class="flex h-10 items-center gap-3 rounded-xl px-3 text-sm ${on ? "bg-primary-light font-medium text-primary" : "text-foreground hover:bg-item-hover"}">${ic(icon)}<span class="flex-1">${name}</span>${hash === "#duyet-de-xuat" && pending() ? `<span class="text-xs tabular-nums">${pending()}</span>` : ""}${role === "admin" && hash === "#danh-gia" && EVIDENCE.length ? `<span class="text-xs tabular-nums">${EVIDENCE.length}</span>` : ""}</a>`; }).join("")}</nav>`;
 
 const MENU = "absolute right-0 z-20 mt-2 flex w-60 flex-col gap-1 rounded-xl border border-border bg-surface-overlay p-1 shadow-popover";
 const menuItem = (attr, label, on) => `<button type="button" ${attr} class="flex h-10 cursor-pointer items-center justify-between rounded-lg px-3 text-sm hover:bg-item-hover">${label}${on ? ic("check") : ""}</button>`;

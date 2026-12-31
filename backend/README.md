@@ -85,6 +85,11 @@ quản trị. Đưa lên máy chủ thật thì xem mục Đưa lên mạng.
 | `GET /api/admin/users`, `POST /api/admin/users` | quản trị | danh sách, tạo tài khoản |
 | `PUT /api/admin/users/{id}/password`, `.../active` | quản trị | đặt lại mật khẩu; khóa, mở khóa |
 | `PUT /api/me/password` | đã đăng nhập | tự đổi mật khẩu |
+| `PUT /api/tasks/{id}/evidence` | đã đăng nhập | nộp link minh chứng cho việc của mình |
+| `GET /api/admin/evidence` | quản trị | minh chứng chờ duyệt |
+| `PUT /api/admin/staff/{id}/scores/{criterionId}` | quản trị | chấm điểm (`points: null` là chưa đánh giá) |
+| `POST /api/admin/staff/{id}/tasks`, `DELETE /api/admin/tasks/{id}` | quản trị | giao việc, hủy việc |
+| `POST /api/admin/tasks/{id}/approve`, `.../return` | quản trị | duyệt (cộng điểm) hoặc trả lại minh chứng |
 
 Đăng nhập sai 5 lần thì tên đăng nhập đó bị chặn 15 phút (đếm trong bộ nhớ, khởi động lại là xóa). Khóa tài khoản hoặc đổi mật khẩu thì các phiên đang mở hết hiệu lực. Mật khẩu đặt trên màn hình cần ít nhất 10 ký tự.
 
